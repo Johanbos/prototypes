@@ -1,0 +1,52 @@
+name: Vernieuw Picnic-recepten
+
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'watetenwe/picnic.mjs'
+      - '.github/workflows/picnic.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: picnic-recipes
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Haal recepten op bij Picnic
+        run: |
+          node --input-type=module <<'JS'
+          import { writeFile } from 'node:fs/promises'
+          import { fetchPicnicRecipes } from './watetenwe/picnic.mjs'
+          const recipes = await fetchPicnicRecipes()
+          if (!recipes.length) throw new Error('Picnic leverde geen recepten met foto')
+          await writeFile(process.env.RUNNER_TEMP + '/recipes.json', JSON.stringify(recipes, null, 2) + '\n')
+          JS
+      - name: Publiceer recepten op de databranch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git ls-remote --exit-code --heads origin refs/heads/picnic-data; then
+            git fetch --depth=1 origin refs/heads/picnic-data
+            git switch -c picnic-data FETCH_HEAD
+          else
+            status=$?
+            if [ "$status" -ne 2 ]; then exit "$status"; fi
+            git switch --orphan picnic-data
+          fi
+          cp "$RUNNER_TEMP/recipes.json" recipes.json
+          git add recipes.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Vernieuw Picnic-recepten'
+          git push origin HEAD:refs/heads/picnic-data

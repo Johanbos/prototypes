@@ -1,5 +1,8 @@
+import { recipeNameKey } from './picnic.mjs'
+
 const days = ['Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag', 'Zondag']
 const app = document.querySelector('#app')
+const publishedRecipes = 'https://raw.githubusercontent.com/Johanbos/prototypes/picnic-data/recipes.json'
 
 function weekStorageKey() {
   const localDate = new Intl.DateTimeFormat('sv-SE', {
@@ -38,34 +41,46 @@ function newVisit() {
   return { saved: choices.slice(), states: days.map(() => null), opening: null }
 }
 
-async function request(path, settings) {
-  const response = await fetch(`./api/week/${path}`, settings)
-  if (response.status === 404 && !settings) throw new Error('visit_expired')
-  if (!response.ok) throw new Error('picnic_unavailable')
-  return response.json()
+async function fetchRecipes(url) {
+  const response = await fetch(url, { signal: AbortSignal.timeout(5000), cache: 'no-cache' })
+  if (!response.ok) throw new Error('Receptenlijst niet beschikbaar')
+  const recipes = await response.json()
+  if (!Array.isArray(recipes) || !recipes.length) throw new Error('Receptenlijst ontbreekt')
+  return recipes
+}
+
+async function buildWeek(saved) {
+  let recipes
+  try {
+    recipes = await fetchRecipes(publishedRecipes)
+  } catch {
+    recipes = await fetchRecipes('./recipes.json')
+  }
+  const previous = saved.filter(Boolean)
+  const takenIds = new Set(previous.map(recipe => recipe.id))
+  const takenNames = new Set(previous.map(recipe => recipeNameKey(recipe.name)))
+  const available = recipes.filter(recipe => !takenIds.has(recipe.id) && !takenNames.has(recipeNameKey(recipe.name)))
+  let offset = 0
+  return saved.map(choice => {
+    const end = offset + (choice ? 2 : 3)
+    const options = available.slice(offset, end)
+    offset = end
+    return choice ? [choice, ...options] : options
+  })
 }
 
 async function loadDay(index) {
   const current = visit
   current.states[index] = { loading: true }
   render()
+  current.opening ??= buildWeek(current.saved)
+  const opening = current.opening
   try {
-    const first = !current.opening
-    if (first) {
-      current.opening = request(index, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(current.saved)
-      })
-    }
-    const opening = await current.opening
-    if (current !== visit) return
-    const { recipes } = first ? opening : await request(`${opening.visit}/${index}`)
-    const saved = current.saved[index]
-    current.states[index] = { recipes: saved ? [saved, ...recipes] : recipes }
-  } catch (error) {
-    current.states[index] = { error: error.message }
-    if (!current.states.some(state => state?.recipes)) current.opening = null
+    const week = await opening
+    current.states[index] = { recipes: week[index] }
+  } catch {
+    current.states[index] = { error: true }
+    if (current.opening === opening) current.opening = null
   } finally {
     if (current === visit && day === index && !done) render()
   }
@@ -194,10 +209,7 @@ app.addEventListener('click', event => {
   switch (button.dataset.action) {
     case 'back': go(day - 1); break
     case 'next': next(); break
-    case 'retry':
-      if (visit.states[day].error === 'visit_expired') visit = newVisit()
-      loadDay(day)
-      break
+    case 'retry': loadDay(day); break
     case 'copy': copyMenu(); break
     case 'reset':
       choices = days.map(() => null)
