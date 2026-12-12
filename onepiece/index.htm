@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shells Town – Anime Sprite Edition</title>
+</head>
+<body>
+<div id="shell26" style="font-family:system-ui;background:#142b48;color:white;border-radius:14px;padding:10px;user-select:none">
+<style>
+#shell26 canvas{display:block;width:100%;border-radius:10px;touch-action:none}
+#shell26 button{border:0;border-radius:12px;color:white;font-weight:800;touch-action:none}
+#shell26 .joy{width:108px;height:108px;border-radius:50%;border:3px solid #a5d8ff;background:#315b80;position:relative;touch-action:none}
+#shell26 .nub{position:absolute;width:44px;height:44px;left:29px;top:29px;border:3px solid white;border-radius:50%;background:#f2d09b;pointer-events:none}
+</style>
+<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;padding:5px"><span>🏴‍☠️ SHELLS TOWN</span><span id="shhud">❤️ 5/5 · ⚓ 0/3</span></div>
+<canvas id="shcanvas" width="640" height="360"></canvas>
+<div id="shmsg" style="min-height:34px;text-align:center;font-size:13px;font-weight:700;padding:8px">Versla de drie mariniers en bevrijd Zoro!</div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:5px">
+<div style="text-align:center"><div class="joy" id="shjoy"><div class="nub" id="shnub"></div></div><small>BEWEGEN</small></div>
+<div style="font-size:12px;text-align:center;color:#c1d8e9">👆 Veeg over<br>het beeld<br>om te kijken</div>
+<div style="text-align:center"><button id="shattack" style="width:98px;height:98px;border-radius:50%;background:#eb5938;border:4px solid #ffd36c">👊<div>GUM-GUM<br>PISTOL!</div></button><small>AANVALLEN</small></div>
+</div>
+<div style="display:flex;gap:8px;margin-top:9px"><button id="shfree" style="flex:1;background:#198a70;padding:13px">⚔️ Bevrijd Zoro</button><button id="shreset" style="background:#49637e;padding:13px">↻ Opnieuw</button></div>
+</div>
+<script>
+(()=>{
+const r=document.getElementById('shell26');if(r.dataset.ready)return;r.dataset.ready='1';
+const c=r.querySelector('canvas'),g=c.getContext('2d'),W=640,H=360,msg=r.querySelector('#shmsg'),hud=r.querySelector('#shhud');
+const map=["1111111111111111","1000000000000001","1000000000000001","1000011100000001","1000000000000001","1000000000000001","1000000000000001","1000000000000001","1000000000000001","1000000000000001","1000000000000001","1111111111111111"];
+let p,foes,z,won,joy={x:0,y:0},last=0,punch=-9999,inv=0,flash=0;
+const dst=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+function wall(x,y){let X=Math.floor(x),Y=Math.floor(y);return !map[Y]||map[Y][X]!=='0'}
+function blocked(x,y){return [[-.22,-.22],[.22,-.22],[-.22,.22],[.22,.22]].some(([a,b])=>wall(x+a,y+b))}
+function reset(){p={x:2.5,y:6,a:0,hp:5};foes=[{x:6.5,y:5,hp:2},{x:10,y:7.5,hp:2},{x:12,y:4.5,hp:2}];z={x:13,y:6};won=false;inv=0;punch=-9999;msg.textContent='Versla de drie mariniers en bevrijd Zoro!';update()}
+function update(){hud.textContent='❤️ '+p.hp+'/5 · ⚓ '+foes.filter(f=>f.hp<=0).length+'/3'}
+function rect(x,y,w,h,color){g.fillStyle=color;g.fillRect(x,y,w,h)}
+function poly(pts,color,stroke='#263d56',lw=3){g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle=color;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.stroke()}}
+function sprite(o,d,sx,t){
+let s=Math.min(4,2.7/d);g.save();g.translate(sx,190+57*s);g.scale(s,s);
+g.fillStyle='#0003';g.beginPath();g.ellipse(0,0,29,7,0,0,7);g.fill();
+const marine=o!==z,step=marine?Math.sin(t*.005+o.x)*3:0;
+rect(-18+step,-18,14,20,'#283c5a');rect(4-step,-18,14,20,'#283c5a');
+poly([[-23,-65],[23,-65],[25,-17],[-25,-17]],marine?'#f8f9f4':'#eee9df');
+poly([[-23,-63],[23,-63],[19,-42],[-19,-42]],marine?'#3079c5':'#3ba65b');
+rect(-33,-60,10,35,'#e9b58c');rect(23,-60,10,35,'#e9b58c');
+g.fillStyle='#efc098';g.beginPath();g.arc(0,-83,20,0,7);g.fill();g.strokeStyle='#263d56';g.lineWidth=2;g.stroke();
+if(marine){poly([[-25,-102],[25,-102],[25,-91],[-25,-91]],'#fff');rect(-15,-99,30,5,'#3679c3');rect(-11,-85,7,3,'#263d56');rect(6,-85,7,3,'#263d56')}
+else{poly([[-23,-98],[-18,-113],[-8,-104],[1,-116],[12,-107],[22,-112],[24,-95]],'#3cae55');rect(-10,-85,7,3,'#243d43');rect(6,-85,7,3,'#243d43');rect(-32,-64,4,74,'#dbe5ef')}
+g.restore();
+}
+function render(t){
+let sky=g.createLinearGradient(0,0,0,190);sky.addColorStop(0,'#348ee6');sky.addColorStop(1,'#a8e9ff');rect(0,0,W,190,sky);
+for(let x of [85,270,490]){g.fillStyle='white';g.beginPath();g.ellipse(x,55,43,13,0,0,7);g.ellipse(x-13,46,22,16,0,0,7);g.ellipse(x+14,45,27,17,0,0,7);g.fill()}
+rect(0,190,W,170,'#e8c68b');for(let y=195;y<360;y+=27)rect(0,y,W,1,'#d5aa70');
+let depths=[];
+for(let x=0;x<W;x+=3){let a=p.a+Math.atan((x-320)/475),d=.04;while(d<23&&!wall(p.x+Math.cos(a)*d,p.y+Math.sin(a)*d))d+=.045;d*=Math.cos(a-p.a);depths[Math.floor(x/3)]=d;if(d>22)continue;
+let h=Math.min(1300,320/(d+.04)),top=190-h/2,sh=Math.max(.5,1-d*.045);
+rect(x,top,3,h,`rgb(${Math.round(235*sh)},${Math.round(241*sh)},${Math.round(249*sh)})`);
+rect(x,top,3,Math.max(4,h*.07),'#3579bd');if(Math.floor(x/3)%9===0)rect(x,top,1,h,'#83a0b9');
+}
+for(const o of [...foes.filter(f=>f.hp>0),z].sort((a,b)=>dst(b,p)-dst(a,p))){
+let d=dst(o,p),a=wrap(Math.atan2(o.y-p.y,o.x-p.x)-p.a);if(Math.abs(a)>1||d<.2)continue;
+let sx=320+Math.tan(a)*475,idx=Math.max(0,Math.min(depths.length-1,Math.floor(sx/3)));
+if((depths[idx]||30)<d-.35)continue;sprite(o,d,sx,t);
+}
+g.strokeStyle='white';g.lineWidth=3;g.beginPath();g.moveTo(310,190);g.lineTo(330,190);g.moveTo(320,180);g.lineTo(320,200);g.stroke();
+let elapsed=t-punch;
+if(elapsed>=0&&elapsed<450){let ext=Math.sin(elapsed/450*Math.PI);g.save();g.translate(515,360);g.rotate(-.65);
+g.strokeStyle='#a65d3d';g.lineWidth=38;g.lineCap='round';g.beginPath();g.moveTo(0,35);g.lineTo(0,-65-ext*215);g.stroke();
+g.strokeStyle='#efb78b';g.lineWidth=32;g.stroke();g.fillStyle='#f4c49b';g.strokeStyle='#98583d';g.lineWidth=4;g.beginPath();g.roundRect(-27,-105-ext*215,55,58,18);g.fill();g.stroke();g.restore();
+g.strokeStyle='#fff2a1';g.lineWidth=5;g.beginPath();g.arc(320,190,18+ext*32,0,Math.PI*1.7);g.stroke();
+}else poly([[485,360],[478,301],[495,269],[529,265],[555,291],[563,360]],'#e9b68c','#995b41',4);
+if(t<flash)rect(0,0,W,H,'#ff454533');
+if(won||p.hp<=0){rect(0,0,W,H,'#12253ddd');g.fillStyle='white';g.textAlign='center';g.font='bold 34px system-ui';g.fillText(won?'MISSIE GESLAAGD!':'GAME OVER',320,165);g.font='20px system-ui';g.fillText(won?'Zoro is bevrijd!':'Probeer opnieuw!',320,205);g.textAlign='left'}
+}
+function attack(){let now=performance.now();if(won||p.hp<=0||now-punch<480)return;punch=now;
+let f=foes.filter(f=>f.hp>0&&dst(f,p)<3.6&&Math.abs(wrap(Math.atan2(f.y-p.y,f.x-p.x)-p.a))<.38).sort((a,b)=>dst(a,p)-dst(b,p))[0];
+if(f){f.hp--;msg.textContent=f.hp?'👊 Raak! Nog één klap!':'💥 Marinier verslagen!'}else msg.textContent='Gemist! Richt op een marinier en kom dichterbij.';update()}
+function free(){if(won||p.hp<=0)return;if(foes.some(f=>f.hp>0)){msg.textContent='Versla eerst alle mariniers!';return}if(dst(p,z)>1.9){msg.textContent='Loop dichter naar Zoro!';return}won=true;msg.textContent='🎉 Zoro is bevrijd!'}
+function frame(t){let dt=Math.min((t-last)/1000||.016,.045);last=t;if(!won&&p.hp>0){let speed=2.9*dt,dx=(Math.cos(p.a)*-joy.y-Math.sin(p.a)*joy.x)*speed,dy=(Math.sin(p.a)*-joy.y+Math.cos(p.a)*joy.x)*speed;
+if(!blocked(p.x+dx,p.y))p.x+=dx;if(!blocked(p.x,p.y+dy))p.y+=dy;
+for(let f of foes){if(f.hp<=0)continue;let d=dst(f,p);if(d<4.5&&d>1.15){let nx=f.x+(p.x-f.x)/d*dt*.3,ny=f.y+(p.y-f.y)/d*dt*.3;if(!blocked(nx,ny)){f.x=nx;f.y=ny}}
+if(d<1.1&&t>inv){p.hp--;inv=t+2100;flash=t+250;msg.textContent='💥 Je bent geraakt!';update()}}
+}render(t);requestAnimationFrame(frame)}
+const j=r.querySelector('#shjoy'),nub=r.querySelector('#shnub');let jp=null;
+function jm(e){let b=j.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2,rad=35,l=Math.hypot(x,y)||1,k=Math.min(1,rad/l);joy={x:x*k/rad,y:y*k/rad};nub.style.transform=`translate(${joy.x*rad}px,${joy.y*rad}px)`}
+j.addEventListener('pointerdown',e=>{e.preventDefault();jp=e.pointerId;j.setPointerCapture(jp);jm(e)});
+j.addEventListener('pointermove',e=>{if(e.pointerId===jp)jm(e)});
+function stop(e){if(e.pointerId!==jp)return;jp=null;joy={x:0,y:0};nub.style.transform=''}
+j.addEventListener('pointerup',stop);j.addEventListener('pointercancel',stop);
+let lp=null,lx=0;c.addEventListener('pointerdown',e=>{lp=e.pointerId;lx=e.clientX;c.setPointerCapture(lp)});
+c.addEventListener('pointermove',e=>{if(lp===e.pointerId){p.a+=(e.clientX-lx)*.007;lx=e.clientX}});
+c.addEventListener('pointerup',()=>lp=null);c.addEventListener('pointercancel',()=>lp=null);
+r.querySelector('#shattack').addEventListener('pointerdown',e=>{e.preventDefault();attack()});
+r.querySelector('#shfree').addEventListener('click',free);r.querySelector('#shreset').addEventListener('click',reset);
+reset();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
