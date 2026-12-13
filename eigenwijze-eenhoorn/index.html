@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Een interactief prentenboek waarin jij kiest wat Puck op het strand beleeft.">
+  <meta name="theme-color" content="#f5ecdb">
+  <title>De eigenwijze eenhoorn op het strand</title>
+  <link rel="preload" href="duinen.webp" as="image">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #fffaef;
+      --ink: #223f3b;
+      --muted: #4a605a;
+      --accent: #a24937;
+      --edge: #d6c6ab;
+      --serif: Georgia, 'Times New Roman', serif;
+      --sans: system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      background: radial-gradient(ellipse at 50% 20%, #fff8eb, #eee0c7);
+      color: var(--ink);
+      font-family: var(--sans);
+    }
+
+    main { width: min(1120px, calc(100% - 48px)); margin: 0 auto; padding: 48px 0 36px; }
+
+    .book {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--paper);
+      border: 1px solid var(--edge);
+      border-radius: 24px 24px 17px 17px;
+      box-shadow: 0 4px 0 -1px #e8dcc5, 0 5px 0 -1px #cfc0a4,
+                  0 9px 0 -3px #f7eedc, 0 10px 0 -3px #cebea0,
+                  0 25px 48px #6c52312b;
+      overflow: hidden;
+    }
+
+    .illustration { margin: 0; min-height: 550px; position: relative; background: #e8cea7; }
+    .illustration img { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: var(--crop, center); }
+
+    .leaf {
+      min-width: 0;
+      padding: clamp(32px, 5vw, 66px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: linear-gradient(90deg, #ddcdb185 0, transparent 6%), var(--paper);
+    }
+
+    .book[data-page="0"] .leaf { background-color: #fff3da; }
+    h1 { margin: 0 0 24px; font: 700 clamp(32px, 4vw, 50px)/1.07 var(--serif); letter-spacing: -.035em; text-wrap: balance; }
+    .cover-title { font-size: clamp(40px, 5.2vw, 72px); line-height: .99; margin-bottom: 20px; }
+    .cover-title span { display: block; color: var(--accent); margin-top: 10px; font-style: italic; font-size: .64em; }
+    .story { font: clamp(19px, 2vw, 23px)/1.47 var(--serif); }
+    .story p { margin: 0 0 .76em; }
+    .story p:last-child { margin-bottom: 0; }
+    .intro { color: var(--muted); font: 21px/1.45 var(--serif); margin: 0; }
+    .ending { margin: 24px 0 0; color: var(--accent); font: italic 700 24px var(--serif); }
+
+    .choices { border: 0; padding: 0; margin: 24px 0 0; min-width: 0; display: grid; gap: 8px; }
+    #options { display: grid; gap: 8px; }
+    .choices legend { padding: 0; margin: 0 0 8px; font-weight: 700; }
+    .choice {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 13px;
+      min-height: 44px;
+      background: #fffdf6;
+      border: 1px solid #c8bda6;
+      border-radius: 9px;
+      font-size: .92rem;
+      cursor: pointer;
+    }
+    .choice:has(:checked) { border-color: #487064; background: #e8f0e5; }
+    .choice input { accent-color: #305b51; width: 17px; height: 17px; margin: 0; flex: 0 0 auto; }
+
+    .navigation { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; margin-top: 26px; }
+    .navigation button {
+      font: 650 .95rem var(--sans);
+      min-height: 46px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 1px solid #305b51;
+      color: #fffdf6;
+      background: #305b51;
+      cursor: pointer;
+    }
+    .navigation button:hover:not(:disabled) { background: #224942; }
+    .navigation button:disabled { opacity: .48; cursor: default; }
+    .navigation .back { justify-self: start; color: var(--ink); background: transparent; }
+    .navigation .back:hover:not(:disabled) { background: #e8dcc5; }
+    .navigation .forward { justify-self: end; }
+    .position { color: var(--muted); text-align: center; font: 700 .92rem var(--sans); }
+    :focus-visible { outline: 3px solid #a24937; outline-offset: 4px; }
+
+    @media (max-width: 760px) {
+      main { width: min(560px, calc(100% - 28px)); padding: 16px 0 4px; }
+      .book { grid-template-columns: 1fr; border-radius: 18px 18px 12px 12px; }
+      .leaf { min-height: auto; padding: 27px 24px 30px; background: var(--paper); }
+      .illustration { min-height: 0; aspect-ratio: 3 / 2; }
+      h1 { margin-bottom: 16px; }
+      .cover-title { font-size: clamp(36px, 9.5vw, 57px); }
+      .navigation {
+        position: sticky;
+        bottom: 0;
+        z-index: 1;
+        margin-top: 14px;
+        padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+        background: #f0e3cceF;
+      }
+      .navigation button { padding: 9px 12px; font-size: .83rem; }
+      .mobile-label { display: none; }
+      .position { font-size: .79rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <article class="book" id="book" data-page="0" aria-labelledby="page-title">
+      <figure class="illustration">
+        <img id="picture" src="duinen.webp" alt="Puck staat tussen een zandkasteel en grote voetsporen in de duinen.">
+      </figure>
+      <section class="leaf">
+        <h1 id="page-title" class="cover-title" tabindex="-1">De eigenwijze eenhoorn <span>op het strand</span></h1>
+        <div class="story" id="story"><p class="intro">Een prentenboek waarin jij kiest wat Puck doet.</p></div>
+        <fieldset class="choices" id="choices" hidden>
+          <legend>Wat kies je?</legend>
+          <div id="options"></div>
+        </fieldset>
+        <p class="ending" id="ending" hidden>Einde</p>
+        <noscript><p>Zet JavaScript aan om door het boek te bladeren.</p></noscript>
+      </section>
+    </article>
+    <nav class="navigation" aria-label="Bladeren door het boek">
+      <button class="back" id="back" type="button" disabled><span aria-hidden="true">←</span> Vorige<span class="mobile-label"> bladzijde</span></button>
+      <span class="position" id="position" aria-live="polite">Titelblad</span>
+      <button class="forward" id="forward" type="button">Begin met lezen <span aria-hidden="true">→</span></button>
+    </nav>
+  </main>
+  <script>
+    const artwork = {
+      dunes: {
+        file: 'duinen.webp',
+        alt: 'Puck staat tussen een zandkasteel en grote voetsporen in de duinen.',
+        crop: '58% center'
+      },
+      crab: {
+        file: 'krab.webp',
+        alt: 'Puck kijkt van een krab onder drijfhout naar een glimmende schelp in de branding.',
+        crop: '50% center'
+      },
+      castles: {
+        file: 'kastelen.webp',
+        alt: 'Puck staat tussen twee zandkastelen terwijl de zon ondergaat.',
+        crop: '51% center'
+      }
+    };
+
+    const pages = [
+      { art: 'dunes', next: 1 },
+      {
+        title: 'De hoogste toren', art: 'dunes', next: 2,
+        paragraphs: [
+          'Puck had een rode emmer, een blauwe schep en een plan.',
+          '‘Ik bouw een zandkasteel met een toren zo hoog dat de meeuwen eronderdoor moeten vliegen.’',
+          'Een meeuw op een duinpaaltje keek naar Puck. Toen keek hij naar de kleine rode emmer.',
+          '‘Je zult het wel zien,’ zei Puck.'
+        ]
+      },
+      {
+        title: 'Twee kanten op', art: 'dunes', preferred: 4,
+        paragraphs: [
+          'Aan het einde van het duinpad waren twee kinderen al aan het bouwen. Hun zandkasteel had een slotgracht en een vlag die klapperde in de wind.',
+          '‘Wil je meedoen?’ riep een van de kinderen.',
+          'Puck wilde net ja zeggen toen ze een rij reusachtige voetsporen zag. Ze verdwenen om de hoek van het duin. In de diepste afdruk paste haar hele emmer.'
+        ],
+        choices: [
+          { next: 3, label: 'Je bouwt mee aan het kasteel.' },
+          { next: 4, label: 'Je volgt de voetsporen.' }
+        ]
+      },
+      {
+        title: 'Een geheime tunnel', art: 'dunes', next: 5,
+        paragraphs: [
+          '‘Mijn toren komt hier,’ zei Puck. Ze wees midden in de slotgracht.',
+          '‘Dan hebben we straks een heel natte toren,’ zei het meisje met de vlag.',
+          'Puck dacht even na. ‘Dan maak ik daar een geheime tunnel.’',
+          'Samen groeven ze tot hun hoeven en vingers elkaar onder de muur raakten. Het meisje klapte in haar handen.',
+          '‘Nu nog iets moois voor boven de ingang,’ zei Puck. Met haar emmer liep ze naar de waterkant.'
+        ]
+      },
+      {
+        title: 'Het beest achter het duin', art: 'dunes', next: 5,
+        paragraphs: [
+          'Puck volgde de reusachtige voetsporen. Om de hoek bewoog iets tussen het helmgras.',
+          '‘Hallo?’ fluisterde Puck.',
+          'Een zeehondje stak zijn kop omhoog. Naast hem lag een grote plastic zwemvlieg. Elke keer als hij er met zijn neus tegen duwde, drukte hij drie reuzentenen in het zand.',
+          '‘Dus jíj bent het monster,’ zei Puck.',
+          'Het zeehondje niesde. Puck moest lachen. Samen liepen ze naar de waterkant.'
+        ]
+      },
+      {
+        title: 'De krab en de schelp', art: 'crab', preferred: 6,
+        paragraphs: [
+          'Tussen de rotsen zag Puck een schelp die glansde als een regenboog. Toen hoorde ze getik. Onder een stuk drijfhout zat een krabbetje vast.',
+          'Een golf schoof over het zand. De glimmende schelp begon te bewegen.'
+        ],
+        choices: [
+          { next: 6, label: 'Je pakt het hout op om de krab te helpen.' },
+          { next: 7, label: 'Je pakt eerst de schelp voordat ze wegspoelt.' }
+        ]
+      },
+      {
+        title: 'De kroon van de krab', art: 'crab', next: 8,
+        paragraphs: [
+          'Puck zette haar hoef onder het hout en duwde. Het krabbetje schoot los. Toen Puck weer naar de zee keek, zag ze alleen een streep schuim op de plek waar de schelp had gelegen.',
+          '‘Jammer,’ zei ze zacht.',
+          'Het krabbetje tikte opnieuw. Met zijn schaar wees hij naar een steen met twee punten. Hij leek precies op een kroon.',
+          'Puck stopte de steen in haar emmer. ‘Die past boven op een toren.’'
+        ]
+      },
+      {
+        title: 'Net op tijd', art: 'crab', next: 8,
+        paragraphs: [
+          'Puck zette haar emmer voor de schelp. De golf rolde hem precies naar binnen.',
+          '‘Hebbes!’',
+          'Achter haar tikte het krabbetje nog steeds. Puck zette haar emmer neer en duwde tegen het hout. Het was zwaarder dan ze dacht. Ze duwde nog een keer, en het krabbetje glipte weg. Vanuit een poeltje stak hij zijn schaar omhoog.',
+          'Puck stak haar hoef op. ‘Graag gedaan.’'
+        ]
+      },
+      {
+        title: 'Waar komt de toren?', art: 'castles', preferred: 9,
+        paragraphs: [
+          'Toen Puck terugkwam bij het zandkasteel, zwaaide het meisje met de vlag. ‘Boven de poort is nog plek voor jouw toren!’',
+          'Een stukje verderop lag een lege zandheuvel. Daar kon Puck een toren maken met zoveel uitkijkgaten en kronkeltrappen als ze zelf wilde.',
+          'Puck keek naar {vondst} in haar emmer. Waar komt jouw strandvondst te liggen?'
+        ],
+        choices: [
+          { next: 9, label: 'Je bouwt je toren op het kasteel van de kinderen.' },
+          { next: 10, label: 'Je maakt je eigen toren op de zandheuvel.' }
+        ]
+      },
+      {
+        title: 'De toren boven de poort', art: 'castles',
+        paragraphs: [
+          'Puck hield haar rode emmer vast. De kinderen vulden hem met nat zand. Samen keerden ze hem om, precies boven de poort.',
+          '‘Nu langzaam optillen,’ fluisterde het meisje met de vlag.',
+          'De toren bleef staan! Puck haalde {vondst} uit haar emmer en zette de strandvondst voorzichtig bovenop.',
+          'Op dat moment kwam de meeuw van het duinpaaltje aangevlogen. Hij dook vlak langs de toren, onder de vlag door.',
+          '‘Zagen jullie dat?’ riep Puck. ‘Die telt!’'
+        ]
+      },
+      {
+        title: 'De toren op de heuvel', art: 'castles',
+        paragraphs: [
+          'Puck bouwde een scheve toren met drie uitkijkgaten. Het middelste gat had precies de vorm van een hoef. Bovenop legde ze {vondst}.',
+          '‘Wil je hem komen bekijken?’ riep ze naar het meisje met de vlag.',
+          'Het meisje knielde bij de toren en keek door het laagste gat. ‘Ik zie de zee!’',
+          'Puck ging naast haar liggen en keek door het hoefgat. Precies op dat moment vloog de meeuw voorbij.',
+          '‘Zie je wel,’ zei Puck. ‘Een toren met uitzicht op meeuwen.’'
+        ]
+      }
+    ];
+
+    const book = document.querySelector('#book');
+    const heading = document.querySelector('#page-title');
+    const coverTitle = heading.innerHTML;
+    const picture = document.querySelector('#picture');
+    const story = document.querySelector('#story');
+    const coverIntro = story.innerHTML;
+    const choices = document.querySelector('#choices');
+    const options = document.querySelector('#options');
+    const ending = document.querySelector('#ending');
+    const position = document.querySelector('#position');
+    const back = document.querySelector('#back');
+    const forward = document.querySelector('#forward');
+    const path = [0];
+    const selections = new Map();
+
+    function render() {
+      const number = path.at(-1);
+      const page = pages[number];
+      const illustration = artwork[page.art];
+      const isCover = number === 0;
+      const isEnding = !page.next && !page.choices;
+      const find = path.includes(7) ? 'de glimmende schelp' : 'het stenen kroontje';
+
+      book.dataset.page = number;
+      heading.classList.toggle('cover-title', isCover);
+      if (isCover) {
+        heading.innerHTML = coverTitle;
+        story.innerHTML = coverIntro;
+      } else {
+        heading.textContent = page.title;
+        story.replaceChildren(...page.paragraphs.map(text => {
+          const paragraph = document.createElement('p');
+          paragraph.textContent = text.replace('{vondst}', find);
+          return paragraph;
+        }));
+      }
+
+      if (picture.getAttribute('src') !== illustration.file) picture.src = illustration.file;
+      picture.alt = illustration.alt;
+      picture.style.setProperty('--crop', illustration.crop);
+
+      choices.hidden = !page.choices;
+      options.replaceChildren();
+      for (const choice of page.choices ?? []) {
+        const label = document.createElement('label');
+        label.className = 'choice';
+        const radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = 'story-choice';
+        radio.value = choice.next;
+        radio.checked = (selections.get(number) ?? page.preferred) === choice.next;
+        radio.addEventListener('change', () => selections.set(number, choice.next));
+        label.append(radio, choice.label);
+        options.append(label);
+      }
+
+      ending.hidden = !isEnding;
+      back.disabled = isCover;
+      position.textContent = isCover ? 'Titelblad' : `Bladzijde ${number}`;
+      forward.textContent = isCover ? 'Begin met lezen' : isEnding ? 'Naar titelblad' : 'Volgende bladzijde';
+      if (!isEnding) {
+        const arrow = document.createElement('span');
+        arrow.setAttribute('aria-hidden', 'true');
+        arrow.textContent = ' →';
+        forward.append(arrow);
+      }
+    }
+
+    function showPage() {
+      render();
+      heading.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+
+    back.addEventListener('click', () => {
+      if (path.length === 1) return;
+      path.pop();
+      showPage();
+    });
+
+    forward.addEventListener('click', () => {
+      const current = path.at(-1);
+      const page = pages[current];
+      const next = page.next ?? selections.get(current) ?? page.preferred;
+      if (next === undefined) {
+        path.splice(1);
+        selections.clear();
+      } else {
+        path.push(next);
+      }
+      showPage();
+    });
+
+    render();
+  </script>
+</body>
+</html>
