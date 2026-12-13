@@ -61,12 +61,64 @@
       font-size: clamp(1rem, 2.5vw, 1.25rem);
       line-height: 1.65;
     }
+
+    nav ul {
+      list-style: none;
+      margin: 2rem 0 0;
+      padding: 0;
+    }
+
+    nav li {
+      border-top: 1px solid var(--line);
+    }
+
+    nav li:last-child {
+      border-bottom: 1px solid var(--line);
+    }
+
+    nav a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.9rem 0.5rem;
+      color: var(--ink);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    nav a::after {
+      content: "";
+      flex: 0 0 auto;
+      width: 0.5rem;
+      height: 0.5rem;
+      margin-right: 0.25rem;
+      border-top: 2px solid currentColor;
+      border-right: 2px solid currentColor;
+      transform: rotate(45deg);
+    }
+
+    nav a:hover {
+      background: var(--accent);
+    }
+
+    nav a:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: -2px;
+    }
   </style>
 </head>
 <body>
   <main>
     <h1>Prototypes</h1>
     <p>Een persoonlijke verzameling kleine webprototypes om ideeën uit te proberen.</p>
+    <nav aria-label="Prototypes">
+      <ul>
+        <li><a href="./eigenwijze-eenhoorn/">De eigenwijze eenhoorn op het strand</a></li>
+        <li><a href="./onepiece/index.htm">Shells Town</a></li>
+        <li><a href="./watetenwe/">Wat eten we?</a></li>
+      </ul>
+    </nav>
   </main>
 </body>
 </html>
