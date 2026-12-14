@@ -8,11 +8,12 @@
   <style>
     :root {
       color-scheme: light;
-      --paper: #f8f6ef;
-      --ink: #172f29;
-      --muted: #435b51;
-      --line: #cbd4c8;
-      --accent: #cfe7bc;
+      --paper: #fafaf9;
+      --ink: #20201e;
+      --muted: #666663;
+      --line: #e4e4e0;
+      --accent: #355b49;
+      --soft: #efefec;
     }
 
     * {
@@ -99,12 +100,23 @@
     }
 
     nav a:hover {
-      background: var(--accent);
+      background: var(--soft);
     }
 
     nav a:focus-visible {
       outline: 2px solid var(--ink);
       outline-offset: -2px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --paper: #171817;
+        --ink: #f2f2ef;
+        --muted: #aaa9a4;
+        --line: #343633;
+        --accent: #a4c7af;
+        --soft: #282a27;
+      }
     }
   </style>
 </head>
