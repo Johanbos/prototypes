@@ -2,14 +2,42 @@
 const $=s=>document.querySelector(s),buttons=[...document.querySelectorAll('footer button')],msg=$('output'),panel=$('article'),pic=$('img'),fx=$('#fx')
 let hp,active=-1,timer,deadline
 function draw(){document.querySelectorAll('b').forEach((b,j)=>{b.innerHTML=Array.from({length:5},(_,i)=>'<i class="'+(i<hp[j]?'on':'')+'"></i>').join('');b.ariaLabel=hp[j]+' van 5'})}
-function wait(){msg.innerText='Let op…';timer=setTimeout(cue,650+Math.random()*1100)}
+function wait(){reset();msg.innerText='';timer=setTimeout(cue,650+Math.random()*1100)}
 function cue(){active=Math.floor(Math.random()*3);let btn=buttons[active],c=btn.style.getPropertyValue('--c'),ms=1650-(10-hp[0]-hp[1])*75
-msg.style.color=c;msg.innerHTML=btn.innerText+'<u></u>'; $('u').animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:ms,fill:'forwards'})
+msg.style.color=c;pose(boss,[1,3,4][active]);msg.innerHTML='<u></u>'; $('u').animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:ms,fill:'forwards'})
 fx.style.background='radial-gradient(ellipse at '+['50% 77%','51% 24%','34% 45%'][active]+','+c+'cc,transparent 23%)'
 deadline=performance.now()+ms;timer=setTimeout(()=>act(-1),ms)}
-function act(n){if(active<0)return;clearTimeout(timer);let late=n<0||performance.now()>deadline,ok=!late&&n===active;active=-1;hp[+ok]--;draw();msg.style.color='white';msg.innerText=ok?(n===1?'Raak!':'Counter!'):late?'Te laat!':'Geraakt!'
+function act(n){if(active<0)return;clearTimeout(timer);let late=n<0||performance.now()>deadline,ok=!late&&n===active;const move=active;active=-1;hp[+ok]--;draw();msg.style.color='white';msg.innerText=ok?(n===1?'Raak!':'Counter!'):late?'Te laat!':'Geraakt!'
 fx.style.background=ok?'radial-gradient(circle at 50% 29%,white,#ff372799 9%,transparent 33%)':'inset';if(!ok)fx.style.background='radial-gradient(transparent 25%,#ef233ccc)'
 fx.animate([{opacity:0},{opacity:1,offset:.35},{opacity:0}],450)
-pic.animate((ok?['none',n===0?'scale(1.13) translateX(5%)':n===2?'scale(1.03)':'scale(1.08)','scale(1.16) translateY(3%)','none']:['none','scale(1.09) translateX(-3%)','scale(1.08) translateX(3%)','scale(1.05) translateX(-2%)','none']).map(transform=>({transform})),490)
+fight(move,ok)
 setTimeout(()=>{fx.style.background='none';if(hp.includes(0)){panel.hidden=false;$('h1').innerText=hp[0]?'Gewonnen!':'Verslagen';$('#start').innerText='Nog een duel';msg.innerText=''}else wait()},710)}
 $('#start').onclick=()=>{hp=[5,5];draw();panel.hidden=true;wait()};buttons.forEach((b,i)=>b.onclick=()=>act(i));onkeydown=e=>{if(!e.repeat&&['1','2','3'].includes(e.key))act(+e.key-1)};hp=[5,5];draw()
+const boss=$('#boss'),hero=$('#hero'),arena=$('section')
+function pose(who,n){who.style.backgroundPosition=(n%3*50)+'% '+(Math.floor(n/3)*50)+'%'}
+function reset(){
+ arena.classList.remove('busy')
+ for(const who of [hero,boss]){who.removeAttribute('style')}
+}
+function fight(move,ok){
+ arena.classList.add('busy')
+ const victim=ok?boss:hero
+ pose(boss,move===2?5:2)
+ boss.style.bottom='27%'
+ if(ok){
+ pose(hero,[2,4,3][move])
+ if(move===0)hero.style.left='18%'
+ setTimeout(()=>{hero.style.left='38%';hero.style.bottom='19%';pose(hero,5)},145)
+ }
+ setTimeout(()=>{
+ pose(victim,6)
+ victim.style.filter='brightness(1.9) drop-shadow(0 0 1cqw red)'
+ boss.style.bottom=ok?'40%':'32%'
+ if(!ok)hero.style.bottom='-6%'
+ },230)
+ setTimeout(()=>{
+ victim.style.filter=''
+ if(hp.includes(0)){pose(victim,7);setTimeout(()=>pose(victim,8),135)}
+ else{pose(hero,1);hero.style.bottom='-1%';boss.style.bottom='36%';pose(boss,0)}
+ },435)
+}
