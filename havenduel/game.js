@@ -1,9 +1,10 @@
+const maxHp=[5,10];
 
 const $=s=>document.querySelector(s),buttons=[...document.querySelectorAll('footer button')],msg=$('output'),panel=$('article'),pic=$('img'),fx=$('#fx')
 let hp,active=-1,timer,deadline
-function draw(){document.querySelectorAll('b').forEach((b,j)=>{b.innerHTML=Array.from({length:5},(_,i)=>'<i class="'+(i<hp[j]?'on':'')+'"></i>').join('');b.ariaLabel=hp[j]+' van 5'})}
+function draw(){document.querySelectorAll('b').forEach((b,j)=>{b.innerHTML=Array.from({length:maxHp[j]},(_,i)=>'<i class="'+(i<hp[j]?'on':'')+'"></i>').join('');b.ariaLabel=hp[j]+' van '+maxHp[j]})}
 function wait(){reset();msg.innerText='';timer=setTimeout(cue,650+Math.random()*1100)}
-function cue(){active=Math.floor(Math.random()*3);let btn=buttons[active],c=btn.style.getPropertyValue('--c'),ms=Math.max(700,1650-(10-hp[0]-hp[1])*190)
+function cue(){active=Math.floor(Math.random()*3);let btn=buttons[active],c=btn.style.getPropertyValue('--c'),ms=Math.max(700,1650-(maxHp[0]+maxHp[1]-hp[0]-hp[1])*190)
 msg.style.color=c;pose(boss,[1,0,4][active]);msg.innerHTML='<u></u>'; $('u').animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:ms,fill:'forwards'})
 fx.style.background='radial-gradient(ellipse at '+['50% 77%','51% 24%','34% 45%'][active]+','+c+'cc,transparent 23%)'
 deadline=performance.now()+ms;timer=setTimeout(()=>act(-1),ms)}
@@ -12,7 +13,7 @@ fx.style.background=ok?'radial-gradient(circle at 50% 29%,white,#ff372799 9%,tra
 fx.animate([{opacity:0},{opacity:1,offset:.35},{opacity:0}],450)
 },360)
 setTimeout(()=>{fx.style.background='none';if(hp.includes(0)){panel.hidden=false;$('h1').innerText=hp[0]?'Gewonnen!':'Verslagen';$('#start').innerText='Nog een duel';msg.innerText=''}else wait()},1020)}
-$('#start').onclick=()=>{hp=[5,5];draw();panel.hidden=true;wait()};buttons.forEach((b,i)=>{
+$('#start').onclick=()=>{hp=[...maxHp];draw();panel.hidden=true;wait()};buttons.forEach((b,i)=>{
  b.addEventListener('pointerdown',e=>{
    if(e.isPrimary && e.button===0) act(i)
  })
@@ -20,7 +21,7 @@ $('#start').onclick=()=>{hp=[5,5];draw();panel.hidden=true;wait()};buttons.forEa
    if(e.detail===0 || !window.PointerEvent) act(i)
  })
 })
-onkeydown=e=>{if(!e.repeat&&['1','2','3'].includes(e.key))act(+e.key-1)};hp=[5,5];draw()
+onkeydown=e=>{if(!e.repeat&&['1','2','3'].includes(e.key))act(+e.key-1)};hp=[...maxHp];draw()
 const boss=$('#boss'),hero=$('#hero'),arena=$('section')
 function pose(who,n){who.style.backgroundPosition=(n%3*50)+'% '+(Math.floor(n/3)*50)+'%'}
 function reset(){
