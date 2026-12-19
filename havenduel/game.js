@@ -49,3 +49,7 @@ function fight(move,ok){
  else{pose(hero,1);hero.style.bottom='-1%';boss.style.bottom='36%';pose(boss,0)}
  },660)
 }
+
+// Bump the game.js and prototype index query versions together for each release.
+const version = new URL(document.currentScript.src).searchParams.get('v');
+if (version) document.querySelector('small').append(' · Versie\u00a0' + version);
