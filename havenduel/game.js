@@ -12,7 +12,15 @@ fx.style.background=ok?'radial-gradient(circle at 50% 29%,white,#ff372799 9%,tra
 fx.animate([{opacity:0},{opacity:1,offset:.35},{opacity:0}],450)
 fight(move,ok)
 setTimeout(()=>{fx.style.background='none';if(hp.includes(0)){panel.hidden=false;$('h1').innerText=hp[0]?'Gewonnen!':'Verslagen';$('#start').innerText='Nog een duel';msg.innerText=''}else wait()},710)}
-$('#start').onclick=()=>{hp=[5,5];draw();panel.hidden=true;wait()};buttons.forEach((b,i)=>b.onclick=()=>act(i));onkeydown=e=>{if(!e.repeat&&['1','2','3'].includes(e.key))act(+e.key-1)};hp=[5,5];draw()
+$('#start').onclick=()=>{hp=[5,5];draw();panel.hidden=true;wait()};buttons.forEach((b,i)=>{
+ b.addEventListener('pointerdown',e=>{
+   if(e.isPrimary && e.button===0) act(i)
+ })
+ b.addEventListener('click',e=>{
+   if(e.detail===0 || !window.PointerEvent) act(i)
+ })
+})
+onkeydown=e=>{if(!e.repeat&&['1','2','3'].includes(e.key))act(+e.key-1)};hp=[5,5];draw()
 const boss=$('#boss'),hero=$('#hero'),arena=$('section')
 function pose(who,n){who.style.backgroundPosition=(n%3*50)+'% '+(Math.floor(n/3)*50)+'%'}
 function reset(){

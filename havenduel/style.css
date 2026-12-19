@@ -8,3 +8,9 @@ section.busy #boss,section.busy #hero{animation:none}
 #boss,#hero{transition:left .13s,bottom .14s,filter .09s}
 output{top:64%;padding:.4cqw 0;width:19%;text-align:center;font-size:2cqw}
 @media(prefers-reduced-motion:reduce){#boss,#hero{animation:none}}
+
+html,body{overflow:hidden;overscroll-behavior:none;height:100%}
+body{position:fixed;inset:0;height:100dvh;min-height:0;touch-action:pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+main{width:min(100%,133dvh,1280px)}
+footer,footer button{touch-action:none}
+img{pointer-events:none}
