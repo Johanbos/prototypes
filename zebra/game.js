@@ -23,7 +23,7 @@ function menu(m){
  if(m==='shop'){
  button('Verder rijden',()=>{mode='play';modal.close()})
  row('Rijdieren')
- for(let [list,kind,field,cost] of [[animals,'animals','a',8],[names,'riders','r',5]]){
+ for(let [list,kind,field,cost] of [[animals,'animals','a',30],[names,'riders','r',15]]){
  if(field==='r')row('Ruiters')
  list.forEach((name,i)=>{
  let own=s[kind].includes(i),locked=i>s.max
