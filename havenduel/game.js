@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s),buttons=[...document.querySelectorAll('foot
 let hp,active=-1,timer,deadline
 function draw(){document.querySelectorAll('b').forEach((b,j)=>{b.innerHTML=Array.from({length:5},(_,i)=>'<i class="'+(i<hp[j]?'on':'')+'"></i>').join('');b.ariaLabel=hp[j]+' van 5'})}
 function wait(){reset();msg.innerText='';timer=setTimeout(cue,650+Math.random()*1100)}
-function cue(){active=Math.floor(Math.random()*3);let btn=buttons[active],c=btn.style.getPropertyValue('--c'),ms=1650-(10-hp[0]-hp[1])*75
+function cue(){active=Math.floor(Math.random()*3);let btn=buttons[active],c=btn.style.getPropertyValue('--c'),ms=Math.max(700,1650-(10-hp[0]-hp[1])*190)
 msg.style.color=c;pose(boss,[1,0,4][active]);msg.innerHTML='<u></u>'; $('u').animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:ms,fill:'forwards'})
 fx.style.background='radial-gradient(ellipse at '+['50% 77%','51% 24%','34% 45%'][active]+','+c+'cc,transparent 23%)'
 deadline=performance.now()+ms;timer=setTimeout(()=>act(-1),ms)}
