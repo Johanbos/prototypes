@@ -60,14 +60,14 @@
     "image": "https://storefront-prod.nl.picnicinternational.com/static/images/recipes/d73fe069760e411417330bc99e464d86df3e8e2ce78e4bd26972e2ca5830753f/filled-600x600.webp"
   },
   {
-    "id": "640afaa76b67936a9b7f3c6f",
-    "name": "Quiche lorraine met prei en spek",
-    "image": "https://storefront-prod.nl.picnicinternational.com/static/images/recipes/84d80716dad5c5902f95468f292cb332d58224137c5880ba1d55b06aef3a987f/filled-600x600.webp"
-  },
-  {
     "id": "67b5c641241ae57be569f22f",
     "name": "Snelle roti kip masala",
     "image": "https://storefront-prod.nl.picnicinternational.com/static/images/recipes/7d915f18eaa8fc7a93945c7ae7b0882ea9423977282864b0a6844b352cd5f18f/filled-600x600.webp"
+  },
+  {
+    "id": "640afaa76b67936a9b7f3c6f",
+    "name": "Quiche lorraine met prei en spek",
+    "image": "https://storefront-prod.nl.picnicinternational.com/static/images/recipes/84d80716dad5c5902f95468f292cb332d58224137c5880ba1d55b06aef3a987f/filled-600x600.webp"
   },
   {
     "id": "6630c03aa4637d67a6623878",
@@ -95,13 +95,13 @@
     "image": "https://storefront-prod.nl.picnicinternational.com/static/images/recipes/ce08402228972d9e6d21026bd305d8b893294989f08aeb981c045ae29f47b7c5/filled-600x600.webp"
   },
   {
+    "id": "68270d3aee5fc3006319facc",
+    "name": "Padronpepers met citroen-knoflookdip",
+    "image": "https://storefront-prod.nl.picnicinternational.com/static/images/recipes/d196cda7ebee610516d4caa6c69ced8632f04e0a47e2ffa6c51899b9d17914b7/filled-600x600.webp"
+  },
+  {
     "id": "6940364271dd23725b51df4f",
     "name": "Marry me bonenstoof met ciabatta",
     "image": "https://storefront-prod.nl.picnicinternational.com/static/images/recipes/c369332625eb48f94919506fedcb5ea15a76802580d103e5a1e7412d1fb56e8a/filled-600x600.webp"
-  },
-  {
-    "id": "6a394c0ffed79645ff003d9a",
-    "name": "Shoarmabowl met kipgehakt en frisse salade",
-    "image": "https://storefront-prod.nl.picnicinternational.com/static/images/recipes/2449a1c048612550e1b6653218c4c1b35d34ddbb1a33b5916f163596285573ac/filled-600x600.webp"
   }
 ]
