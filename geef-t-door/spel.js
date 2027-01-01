@@ -314,7 +314,6 @@ function refresh() {
     }
     return;
   }
-  for (const mail of inbox) mail.row.disabled = Boolean(manager.task) || mail.done;
   $('#retryIntro').hidden = !finished;
   list.hidden = lost || inbox.length === 0;
   $('#empty').hidden = !list.hidden;
@@ -405,8 +404,20 @@ function deliver() {
 
 function select(mail) {
   if (!running || mail.owner || mail.done || paused()) return;
-  if (phase === 'board') choose(selected === mail ? null : mail);
-  else assign(mail, manager);
+  if (phase === 'board') return choose(selected === mail ? null : mail);
+
+  // Only the mailbox allows interruptions. Preserve the completed fraction
+  // so a skill increase can speed up the remaining work.
+  const current = manager.task;
+  if (current) {
+    current.owner = null;
+    manager.task = null;
+    current.row.disabled = false;
+    current.row.classList.remove('active');
+    current.row.setAttribute('aria-pressed', 'false');
+    showRemaining(current);
+  }
+  assign(mail, manager);
 }
 
 function assign(mail, person) {
@@ -425,7 +436,7 @@ function assign(mail, person) {
   person.task = mail;
   mail.skill = person.skills.get(mail.category);
   mail.duration = seconds(mail.skill) * 1000;
-  mail.finishAt = elapsed + mail.duration;
+  mail.finishAt = elapsed + (1 - mail.progress) * mail.duration;
   mail.row.disabled = true;
   showRemaining(mail);
   mail.row.classList.add('started', 'active');
@@ -435,7 +446,7 @@ function assign(mail, person) {
 }
 
 function timeLeft(mail) {
-  const ms = mail.owner ? mail.finishAt - elapsed : seconds(mail.skill) * 1000;
+  const ms = mail.owner ? mail.finishAt - elapsed : (1 - mail.progress) * seconds(mail.skill) * 1000;
   return Math.max(0, Math.ceil(ms / 1000)) + ' s';
 }
 
@@ -582,7 +593,7 @@ function showDialog(history) {
   $('#dialogTitle').textContent = history ? 'Archief (' + archive.length + ')' : running ? 'Pauze' : 'Geef ’t door!';
   $('#restart').hidden = history || !running;
   $('#history').textContent = history ? 'Nog geen mails afgehandeld.' :
-    'Tik op een mail om te beginnen. De wekker telt af tot de deadline. Werk geeft aan hoeveel seconden je nog nodig hebt. Bij vijf missers is het game over.\n\nJe werkt één mail tegelijk af. Ook na een gemiste deadline maak je de mail af.\n\nElke drie afgeronde mails in dezelfde categorie verhogen je skill met één niveau, tot niveau 5.';
+    'Tik op een mail om te beginnen. De wekker telt af tot de deadline. Werk geeft aan hoeveel seconden je nog nodig hebt. Bij vijf missers is het game over.\n\nTik op een andere mail om te wisselen. Je voortgang blijft bewaard en de deadlines lopen door. Tik weer op de eerste mail om verder te gaan.\n\nElke drie afgeronde mails in dezelfde categorie verhogen je skill met één niveau, tot niveau 5.';
   const board = phase === 'board';
   $('#exitBoard').hidden = !board;
   $('#back').textContent = board ? 'Terug naar het bord' : 'Terug naar de inbox';
