@@ -220,7 +220,10 @@ $('verify').onclick = () => {
 };
 async function share(){
   const url = location.href;
-  const text = `🦓 Ik heb het koekjesmysterie van Zebra Murdoku (${size}×${size}) opgelost! Kun jij het ook?`;
+  if (!medals.result) return;
+  const {time,played} = medals.result;
+  const text = `🦓 Ik heb Zebra Murdoku (${size}×${size}) in ${time} opgelost!
+Ik heb dit formaat nu ${played} keer gespeeld. Kun jij mijn tijd verbeteren?`;
   if(navigator.share){
     try { await navigator.share({title:'Zebra Murdoku',text,url}); return }
     catch(error){ if(error.name === 'AbortError') return }

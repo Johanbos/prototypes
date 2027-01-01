@@ -10,17 +10,18 @@ const medals = (() => {
   const byId = id => document.getElementById(id);
   let saved = true;
   let records = {};
-  let boardSize, started, timer, finished;
+  let boardSize, started, timer, finished, result;
 
   function read() {
     try {
       const data = JSON.parse(localStorage.getItem(key)) || {};
       for (const n of sizes) {
         const entry = data[n];
-        if (Number.isSafeInteger(entry?.count) && entry.count > 0 &&
-            Number.isSafeInteger(entry.best) && entry.best > 0) {
-          records[n] = {count:entry.count, best:entry.best};
-        }
+        if (!Number.isSafeInteger(entry?.count) || entry.count < 0) continue;
+        if (entry.count && (!Number.isSafeInteger(entry.best) || entry.best < 1)) continue;
+        // Versions 6 and 7 only counted completions.
+        const played = Number.isSafeInteger(entry.played) ? Math.max(entry.played,entry.count) : entry.count;
+        records[n] = {count:entry.count, best:entry.count ? entry.best : null, played};
       }
     } catch { saved = false; }
   }
@@ -31,6 +32,13 @@ const medals = (() => {
       read();
     }
   });
+
+  function save() {
+    try {
+      localStorage.setItem(key,JSON.stringify(records));
+      saved = true;
+    } catch { saved = false; }
+  }
 
   function medal(level) {
     return `<svg class="medal level-${level}" role="img" aria-label="${names[level]}"><title>${names[level]}</title><use href="#medal"/></svg>`;
@@ -53,12 +61,17 @@ const medals = (() => {
     boardSize = size;
     started = null;
     finished = false;
+    result = null;
     delete byId('goal').dataset.level;
     tick();
   }
 
   function begin() {
     if (started !== null || finished) return;
+    if (saved) read();
+    const entry = records[boardSize] ??= {count:0,best:null,played:0};
+    entry.played++;
+    save();
     started = performance.now();
     timer = setInterval(tick,250);
   }
@@ -69,14 +82,13 @@ const medals = (() => {
     clearInterval(timer);
     const time = Math.max(1,tick());
     if (saved) read();
-    const previous = records[boardSize] || {count:0,best:Infinity};
+    const previous = records[boardSize] || {count:0,played:1};
     const count = previous.count+1;
-    const best = Math.min(previous.best,time);
-    records[boardSize] = {count,best};
-    try {
-      localStorage.setItem(key,JSON.stringify(records));
-      saved = true;
-    } catch { saved = false; }
+    const best = Math.min(previous.best ?? Infinity,time);
+    const played = Math.max(count,previous.played);
+    records[boardSize] = {count,best,played};
+    result = {time:format(time),played};
+    save();
     const rank = speed(boardSize,time);
     const progress = Math.min(3,count);
     const record = previous.count > 0 && time < previous.best;
@@ -95,7 +107,7 @@ const medals = (() => {
       return `<tr${boardSize===n ? ' class="current"' : ''}>
         <th scope="row">${n}×${n}</th>
         <td><span>${medal(Math.min(count,3))}${count}×</span></td>
-        <td><span>${medal(speed(n,best))}${count ? format(best) : '–'}</span></td>
+        <td><span>${medal(count ? speed(n,best) : 0)}${count ? format(best) : '–'}</span></td>
       </tr>`;
     }).join('');
     return `<section class="collection">
@@ -116,5 +128,9 @@ const medals = (() => {
       <small>${saved ? 'Bewaard in deze browser op dit apparaat.' : 'Je browser kan de medailles niet bewaren.'}</small>
     </section>`;
   }
-  return {reset,begin,finish,overview, get running(){ return started !== null && !finished; }};
+  return {
+    reset,begin,finish,overview,
+    get result(){ return result; },
+    get running(){ return started !== null && !finished; }
+  };
 })();
