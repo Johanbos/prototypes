@@ -234,3 +234,17 @@ svg.medal{width:24px;height:28px;stroke:none;flex:none}
   .collection+.primary{margin-top:10px}
   #popup:has(.collection) h2{font-size:25px}
 }
+
+#ready{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:25px;padding:24px}
+#readyTitle{justify-content:center;font-size:clamp(28px,2.7vw,36px);line-height:1.12}
+#ready p{max-width:31ch;margin:12px auto 0}
+.mystery{width:60%;max-width:235px}
+#begin{max-width:325px}
+#begin svg{width:21px}
+@media(max-width:840px){
+  #ready{display:grid;grid-template-columns:22% 1fr;gap:12px;text-align:left;padding:6px 0 0}
+  .mystery{width:100%}
+  #readyTitle{justify-content:flex-start;font-size:clamp(20px,6.1vw,26px)}
+  #ready p{margin:4px 0 0;font-size:14px}
+  #begin{grid-column:1/-1;max-width:none;height:45px}
+}

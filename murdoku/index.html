@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zebra Murdoku – Het verdwenen koekje</title>
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 <script defer src="puzzle.js?v=3"></script>
 <script defer src="motion.js?v=4"></script>
-<script defer src="medals.js?v=6"></script>
-<script defer src="game.js?v=6"></script>
+<script defer src="medals.js?v=7"></script>
+<script defer src="game.js?v=7"></script>
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -64,14 +64,29 @@
   </div>
   <button id="achievements" aria-haspopup="dialog"><svg class="medal" aria-hidden="true"><use href="#medal"/></svg>Medailles</button>
 </div>
-<div id="board"></div>
+<div id="board" inert></div>
 <div class="tools">
 <button id="rules"><svg><use href="#help"/></svg>Spelregels</button>
-<button id="resetGame"><svg><use href="#reset"/></svg>Opnieuw</button>
+<button id="resetGame" hidden><svg><use href="#reset"/></svg>Opnieuw</button>
 <button id="newGame"><svg><use href="#shuffle"/></svg>Nieuwe puzzel</button>
 </div>
 </section>
-<section class="suspects">
+<section id="ready" aria-labelledby="readyTitle">
+  <svg class="mystery" viewBox="0 0 220 166" aria-hidden="true">
+    <g fill="#ffb626"><path d="M37 24l5 14 14 5-14 5-5 14-5-14-14-5 14-5zm142 35 4 11 11 4-11 4-4 11-4-11-11-4 11-4zM52 119l3 9 10 3-10 3-3 10-3-10-10-3 10-3z"/></g>
+    <g stroke="#201f21" stroke-width="5">
+      <path d="M141 111l12-12 44 43q3 14-12 14Z" fill="#ad653d" stroke-linejoin="round"/>
+      <circle cx="107" cy="69" r="63" fill="#ffcf39"/>
+      <circle cx="107" cy="69" r="53" fill="#bcf0fe" stroke-width="4"/>
+    </g>
+    <use href="art.svg?v=3#cookie" x="61" y="23" width="92" height="92"/>
+    <path d="M72 44q6-10 18-15m41 78q10-6 14-15" stroke="white" fill="none" stroke-width="6" stroke-linecap="round"/>
+  </svg>
+  <div><h2 id="readyTitle">Klaar om te speuren?</h2>
+  <p>Start de klok om de verdachten en hun aanwijzingen te zien.</p></div>
+  <button id="begin" class="primary"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z" fill="currentColor"/></svg>Start puzzel</button>
+</section>
+<section class="suspects" id="suspects" hidden>
 <div class="heading"><h2><svg><use href="#glass"/></svg>De verdachten</h2><span id="counter"></span></div>
 <div id="activeClue" aria-live="polite"></div>
 <div id="cards"></div>
@@ -80,7 +95,7 @@
 </section>
 </div>
 <p class="hint" id="hint" role="status">Plaats één zebra per rij, kolom en kleurgebied.</p>
-<footer class="version">Zebra Murdoku · versie 6</footer>
+<footer class="version">Zebra Murdoku · versie 7</footer>
 </main>
 <dialog id="popup" aria-labelledby="title">
 <button aria-label="Sluiten" id="close">×</button>

@@ -54,7 +54,7 @@ function makeCard(z,n){
   $('cards').append(card);
   return card;
 }
-function start(puzzle){
+function prepare(puzzle){
   ({areas, props, cookie, clues} = puzzle);
   size = clues.length;
   medals.reset(size);
@@ -65,12 +65,27 @@ function start(puzzle){
   $('board').replaceChildren();
   $('cards').replaceChildren();
   tiles = [...areas].map(makeTile);
-  cards = zebras.map(makeCard);
   spots = empty();
   solved = false;
-  selected = 0;
-  render('Plaats één zebra per rij, kolom en kleurgebied.');
+  selected = -1;
+  $('ready').hidden = false;
+  $('suspects').hidden = true;
+  $('board').inert = true;
+  $('resetGame').hidden = true;
+  $('activeClue').textContent = '';
+  $('hint').textContent = 'Plaats één zebra per rij, kolom en kleurgebied.';
 }
+$('begin').onclick = () => {
+  medals.begin();
+  cards = zebras.map(makeCard);
+  selected = 0;
+  render();
+  $('ready').hidden = true;
+  $('suspects').hidden = false;
+  $('board').inert = false;
+  $('resetGame').hidden = false;
+  cards[0].focus({preventScroll:true});
+};
 function newPuzzle(requested){
   let seed, next;
   do {
@@ -82,7 +97,7 @@ function newPuzzle(requested){
   if (requested === 4) url.searchParams.delete('size');
   else url.searchParams.set('size', requested);
   history.replaceState(null, '', url);
-  start(next);
+  prepare(next);
 }
 function render(message){
   tiles.forEach((tile,i) => {
@@ -114,9 +129,8 @@ function render(message){
   if(message) $('hint').textContent = message;
 }
 function place(i){
-  if(solved) return;
+  if(!medals.running) return;
   idleMotion.reset();
-  medals.begin();
   const n = spots.indexOf(i);
   if(n !== -1){
     selected = n;
@@ -145,11 +159,12 @@ $('close').onclick = () => popup.close();
 $('achievements').onclick = () => show('Mijn medailles',medals.overview(),'Verder spelen');
 $('rules').onclick = () => show('Spelregels',`
   <ol>
+  <li>Tik op Start puzzel. De klok begint te lopen en de verdachten verschijnen.</li>
   <li>Kies een zebra. Lees de aanwijzing en tik op een leeg vakje. Tik op een geplaatste zebra om die weg te halen.</li>
   <li>Zet in elke rij (↔), kolom (↕) en elk kleurgebied precies één zebra.</li>
   <li>Links en rechts zijn in dezelfde rij. Boven en onder zijn in dezelfde kolom. Zonder getal mag er ruimte tussen zitten.</li>
   <li>Tik op Controleer. De zebra in het kleurgebied van het koekje heeft ervan gesnoept!</li>
-  <li>Vanaf de eerste zet loopt de klok. Bij Medailles zie je hoe snel je moet zijn voor brons, zilver of goud.</li>
+  <li>Bij Medailles zie je hoe snel je moet zijn voor brons, zilver of goud.</li>
   </ol>`,'Begrepen!');
 $('newGame').onclick = () => {
   const options = sizes.map(n =>
@@ -169,9 +184,8 @@ $('newGame').onclick = () => {
   cancel.focus();
 };
 $('resetGame').onclick = () => {
-  if(spots.every(i => i === -1)){ medals.reset(size); selected = 0; return render('Plaats één zebra per rij, kolom en kleurgebied.'); }
   show('Opnieuw beginnen?', '<p>Alle zebra’s gaan van het bord. De puzzel blijft hetzelfde.</p>', 'Ja, opnieuw',
-    () => start({areas, props, cookie, clues}));
+    () => prepare({areas, props, cookie, clues}));
 };
 function problem(){
   if(spots.includes(-1)) return 'Plaats eerst alle zebra’s op het bord.';
@@ -182,6 +196,7 @@ function problem(){
   if(wrong >= 0) return 'Kijk nog eens naar de aanwijzing van '+zebras[wrong][1]+'.';
 }
 $('verify').onclick = () => {
+  if(!medals.running) return;
   const error = problem();
   if(error) return show('Nog even speuren…','<p>'+error+'</p>','Verder puzzelen');
   show('Wie snoepte er?', '<p>Alle zebra’s staan goed! Wie staat in hetzelfde kleurgebied als het koekje?</p><div class="choices"></div><p role="status" id="answer"></p>');
@@ -221,4 +236,4 @@ $('share').onclick = share;
 const params = new URLSearchParams(location.search);
 const seed = Number(params.get('p'));
 const requested = Number(params.get('size'));
-start(puzzleFor(Number.isInteger(seed) && seed > 0 && seed <= 4294967295 ? seed : 0, sizes.includes(requested) ? requested : 4));
+prepare(puzzleFor(Number.isInteger(seed) && seed > 0 && seed <= 4294967295 ? seed : 0, sizes.includes(requested) ? requested : 4));

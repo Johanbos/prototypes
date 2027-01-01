@@ -112,9 +112,9 @@ const medals = (() => {
           ${sizes.map(n=>`<tr${boardSize===n ? ' class="current"' : ''}><th scope="row">${n}×${n}</th>${levels.map(l=>`<td>${format(limit(n,l))}</td>`).join('')}</tr>`).join('')}
         </tbody>
       </table>
-      <p>De klok loopt van je eerste zet tot je de snoeper vindt. Ook als je langer puzzelt, telt je oplossing mee.</p>
+      <p>De klok loopt vanaf ‘Start puzzel’ tot je de snoeper vindt. Ook als je langer puzzelt, telt je oplossing mee.</p>
       <small>${saved ? 'Bewaard in deze browser op dit apparaat.' : 'Je browser kan de medailles niet bewaren.'}</small>
     </section>`;
   }
-  return {reset,begin,finish,overview};
+  return {reset,begin,finish,overview, get running(){ return started !== null && !finished; }};
 })();
