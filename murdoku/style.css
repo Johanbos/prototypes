@@ -108,3 +108,11 @@ strong{font-size:18px;line-height:36px}
 dialog{padding:28px 17px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.tools{gap:10px}
+.tools button{font-size:clamp(14px,calc(var(--board)*.034),17px);gap:5px}
+#newGame{background:#bcf0da;flex:1.28}
+#cancel{margin:14px auto 0;width:100%;height:44px}
+@media(max-width:840px){
+  .tools button{flex-direction:column;min-height:54px;font-size:14px;gap:3px;border-radius:13px}
+  .tools{gap:7px}
+}

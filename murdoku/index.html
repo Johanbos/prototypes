@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zebra Murdoku – Het verdwenen koekje</title>
-<link rel="stylesheet" href="style.css">
-<script defer src="game.js"></script>
+<link rel="stylesheet" href="style.css?v=2">
+<script defer src="puzzle.js?v=2"></script>
+<script defer src="game.js?v=2"></script>
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -26,6 +27,7 @@
  </g>
 </symbol>
 <symbol id="check" viewBox="0 0 24 24"><path d="M4 13l5 5L20 6"/></symbol>
+<symbol id="shuffle" viewBox="0 0 24 24"><path d="M2 5h2c6 0 9 14 15 14h3m-3 -3 3 3 -3 3M2 19h2q3 0 5 -4m6 -7q2 -3 4 -3h3m-3 -3 3 3 -3 3"/></symbol>
 <symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></symbol>
 <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 5 2q-2 1-2 3m0 3h.01"/></symbol>
 <symbol id="glass" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="M16 16l5.5 5.5"/></symbol>
@@ -48,6 +50,7 @@
 <div class="tools">
 <button id="rules"><svg><use href="#help"/></svg>Spelregels</button>
 <button id="resetGame"><svg><use href="#reset"/></svg>Opnieuw</button>
+<button id="newGame"><svg><use href="#shuffle"/></svg>Nieuwe puzzel</button>
 </div>
 </section>
 <section class="suspects">

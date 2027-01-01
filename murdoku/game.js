@@ -1,26 +1,21 @@
 const $ = id => document.getElementById(id);
-const areas = 'AABBAADBCCDBCCDD';
+
 const colors = {
   A: ['groen', '#c4eaae', 'M3 16l-2 -6 6 5 1 -12 4 11 7 -6 -4 8Z'],
   B: ['blauw', '#b6e5fa', 'M1 8q2 3 5 0t6 0t6 0v2q-3 3 -6 0t-6 0t-5 0Z'],
   C: ['paars', '#e3d1fa', 'M10 1l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2Z'],
   D: ['geel', '#ffe4a0', 'M2 12h4v3H2zM9 5h4v3H9zM15 12h3v3h-3z']
 };
-const props = {
-  0: ['tree','boom'], 3: ['water','vijver'], 6: ['stone','rots'],
-  9: ['flowers','bloemen'], 13: ['cookie','koekje']
-};
 const zebras = [
-  ['zoe','Zoë','Ik sta direct rechts van de boom.', '#ffd5de', i => i === 1],
-  ['max','Max','Ik sta in dezelfde kolom als de vijver.', '#c7e6ff', i => i % 4 === 3],
-  ['pip','Pip','Ik sta in dezelfde rij als de bloemen.', '#bcf0da', i => Math.floor(i/4) === 2],
-  ['bo','Bo','Ik sta onder de rots, in dezelfde kolom.', '#ffe2a6', i => i > 6 && i % 4 === 2]
+  ['zoe','Zoë','#ffd5de'], ['max','Max','#c7e6ff'],
+  ['pip','Pip','#bcf0da'], ['bo','Bo','#ffe2a6']
 ];
+let areas, props, cookie, clues, tiles, cards;
 const empty = () => zebras.map(() => -1);
 let spots = empty(), selected = 0, solved = false;
 const icon = (id, cls = '') => '<svg aria-hidden="true" class="'+cls+'"><use href="art.svg#'+id+'"/></svg>';
-const portrait = z => '<span class="portrait" style="--tint:'+z[3]+'">'+icon(z[0])+'</span>';
-const tiles = [...areas].map((area,i) => {
+const portrait = z => '<span class="portrait" style="--tint:'+z[2]+'">'+icon(z[0])+'</span>';
+function makeTile(area,i){
   const tile = document.createElement('button');
   const [,color,path] = colors[area];
   tile.className = 'tile';
@@ -36,11 +31,11 @@ const tiles = [...areas].map((area,i) => {
   } else tile.onclick = () => place(i);
   $('board').append(tile);
   return tile;
-});
-const cards = zebras.map((z,n) => {
+}
+function makeCard(z,n){
   const card = document.createElement('button');
   card.className = 'card';
-  card.innerHTML = portrait(z)+'<span><strong>'+z[1]+'</strong><span class="clue">'+z[2]+'</span></span><svg aria-hidden="true" class="done"><use href="#check"/></svg>';
+  card.innerHTML = portrait(z)+'<span><strong>'+z[1]+'</strong><span class="clue">'+clues[n][0]+'</span></span><svg aria-hidden="true" class="done"><use href="#check"/></svg>';
   card.onclick = () => {
     if(solved) return;
     selected = n;
@@ -48,7 +43,29 @@ const cards = zebras.map((z,n) => {
   };
   $('cards').append(card);
   return card;
-});
+}
+function start(puzzle){
+  ({areas, props, cookie, clues} = puzzle);
+  $('board').replaceChildren();
+  $('cards').replaceChildren();
+  tiles = [...areas].map(makeTile);
+  cards = zebras.map(makeCard);
+  spots = empty();
+  solved = false;
+  selected = 0;
+  render('Plaats één zebra per rij, kolom en kleurgebied.');
+}
+function newPuzzle(){
+  let seed, next;
+  do {
+    seed = Math.floor(Math.random() * 4294967295) + 1;
+    next = puzzleFor(seed);
+  } while (next.cookie === cookie || next.areas === areas);
+  const url = new URL(location.href);
+  url.searchParams.set('p', seed);
+  history.replaceState(null, '', url);
+  start(next);
+}
 function render(message){
   tiles.forEach((tile,i) => {
     const n = spots.indexOf(i);
@@ -104,21 +121,26 @@ $('rules').onclick = () => show('Spelregels',`
   <li>Zet in elke rij (↔), kolom (↕) en elk kleurgebied precies één zebra.</li>
   <li>Tik op Controleer. De zebra in het kleurgebied van het koekje heeft ervan gesnoept!</li>
   </ol>`,'Begrepen!');
+$('newGame').onclick = () => {
+  show('Nieuwe puzzel?', '<p>Weet je zeker dat je een nieuwe puzzel wilt? Je voortgang op dit bord gaat verloren.</p>', 'Ja, nieuwe puzzel', newPuzzle);
+  const cancel = document.createElement('button');
+  cancel.id = 'cancel';
+  cancel.textContent = 'Annuleren';
+  cancel.onclick = () => popup.close();
+  $('content').append(cancel);
+  cancel.focus();
+};
 $('resetGame').onclick = () => {
   if(spots.every(i => i === -1)){ selected = 0; return render('Plaats één zebra per rij, kolom en kleurgebied.'); }
-  show('Opnieuw beginnen?', '<p>Alle zebra’s gaan van het bord.</p>', 'Ja, opnieuw', () => {
-    spots = empty();
-    solved = false;
-    selected = 0;
-    render('Plaats één zebra per rij, kolom en kleurgebied.');
-  });
+  show('Opnieuw beginnen?', '<p>Alle zebra’s gaan van het bord. De puzzel blijft hetzelfde.</p>', 'Ja, opnieuw',
+    () => start({areas, props, cookie, clues}));
 };
 function problem(){
   if(spots.includes(-1)) return 'Plaats eerst alle vier de zebra’s op het bord.';
   for(const [name, group] of [['rij', i=>Math.floor(i/4)], ['kolom', i=>i%4], ['kleur', i=>areas[i]]]){
     if(new Set(spots.map(group)).size < 4) return 'Er staan twee zebra’s in dezelfde '+(name === 'kleur' ? 'kleurzone' : name)+'.';
   }
-  const wrong = zebras.findIndex((z,n) => !z[4](spots[n]));
+  const wrong = zebras.findIndex((z,n) => !clues[n][1](spots[n]));
   if(wrong >= 0) return 'Kijk nog eens naar de aanwijzing van '+zebras[wrong][1]+'.';
 }
 $('verify').onclick = () => {
@@ -129,8 +151,8 @@ $('verify').onclick = () => {
     const choice = document.createElement('button');
     choice.innerHTML = portrait(z)+z[1];
     choice.onclick = () => {
-      if(areas[spots[n]] !== areas[13]){
-        $('answer').textContent = 'Kijk nog eens in het paarse gebied.';
+      if(areas[spots[n]] !== areas[cookie]){
+        $('answer').textContent = 'Kijk nog eens naar de kleur van het vakje met het koekje.';
         return;
       }
       solved = true;
@@ -143,7 +165,7 @@ $('verify').onclick = () => {
   });
 };
 async function share(){
-  const url = location.href.split(/[?#]/)[0];
+  const url = location.href;
   const text = '🦓 Ik heb het koekjesmysterie van Zebra Murdoku opgelost! Kun jij het ook?';
   if(navigator.share){
     try { await navigator.share({title:'Zebra Murdoku',text,url}); return }
@@ -157,4 +179,5 @@ async function share(){
   }
 }
 $('share').onclick = share;
-render();
+const seed = Number(new URLSearchParams(location.search).get('p'));
+start(puzzleFor(Number.isInteger(seed) && seed > 0 && seed <= 4294967295 ? seed : 0));
