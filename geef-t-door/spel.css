@@ -166,3 +166,52 @@ dialog .yellow {margin:0 3% 1.4vh; font-size:1.42rem; height:9vh}
 @media (orientation:portrait) {
   dialog::backdrop {background:transparent}
 }
+
+/* Each mail uses the same colour and symbol as the corresponding skill. */
+[data-skill="Video"]    {--tint:#ffc7bc; --accent:#ef6553}
+[data-skill="Tekst"]    {--tint:#e2ceff; --accent:#9663d2}
+[data-skill="Budget"]   {--tint:#ffdf80; --accent:#f6a512}
+[data-skill="Planning"] {--tint:#bfe4ff; --accent:#448bda}
+[data-skill="Ontwerp"]  {--tint:#a0efd9; --accent:#0ca792}
+.skills {
+  position:absolute; left:1.9vh; bottom:2.8vh; width:calc(var(--split) - 4.3vh);
+  border-radius:2.6vh; padding:.63vh; font-size:min(2.42vh,1.63vw);
+}
+#skills-title,#gain {
+  position:absolute; bottom:100%; height:1.8em; padding:0 .85em;
+  font-size:1.06em; border-radius:.9em .9em 0 0; gap:.36em;
+  background:var(--ink); color:var(--paper); left:1.6vh;
+}
+#gain {
+  display:flex; align-items:center; left:auto; right:1.6vh; color:var(--ink); font-weight:800;
+  background:var(--yellow); border:var(--line) solid; border-bottom:none; opacity:0;
+}
+#levels {display:grid; grid-template-columns:repeat(5,1fr)}
+.skill {
+  display:grid; justify-items:center; gap:.21em; padding:.3em 0 .1em; position:relative;
+  border-radius:1.65vh; transition:background .22s;
+}
+.skill+.skill::before {
+  content:""; position:absolute; top:15%; height:70%; left:0; width:1px; background:#dab8a9;
+}
+.skill.current {background:var(--tint); box-shadow:inset 0 0 0 .13em var(--ink)}
+.skill svg {
+  background:var(--tint); border:solid max(1.5px,.1em) var(--ink); border-radius:50%;
+  width:2.1em; height:2.1em; padding:.26em; transform:rotate(-7deg); box-shadow:0 .1em var(--ink);
+}
+.skill strong,.seconds {font-weight:800}
+.seconds {font-size:1.08em}
+.rank {width:83%; display:flex; gap:.13em}
+.rank i {flex:auto; border-radius:.15em; height:.5em; background:#e4cec0; box-shadow:inset 0 0 0 1px #390e2826}
+.rank .on {background:var(--accent)}
+.sender,.category {display:flex; align-items:center; gap:.46em}
+.category {
+  background:var(--tint); border-radius:.55em; gap:.28em; font-weight:800;
+  padding:.2em .5em; font-size:.8em;
+}
+.category svg {height:1.07em; width:1.07em}
+.text {gap:.13em}
+.mail {gap:.48rem; padding-inline:2%}
+.duration {font-variant-numeric:tabular-nums}
+.mail.started:not(.active):not(.done) .duration::before {content:"Ⅱ "; color:#995019}
+@media (orientation:portrait) { .flying {display:none} }
