@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#390e28">
   <title>Geef ’t door! — De kunst van het delegeren</title>
   <link rel="preload" href="art/baloo-2.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="spel.css?v=4">
-  <script defer src="spel.js?v=4"></script>
+  <link rel="stylesheet" href="spel.css?v=5">
+  <script defer src="spel.js?v=5"></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -107,7 +107,12 @@
         <button class="yellow" id="toBoard">Naar het bord <svg aria-hidden="true"><use href="#arrow"/></svg></button>
       </div>
     </section>
-    <section id="team" class="panel" aria-label="Mijn team" hidden></section>
+    <section id="team" class="panel" aria-label="Mijn team" hidden>
+      <div id="teamHead"><strong id="teamTitle">Mijn team</strong><button id="cancel" aria-label="Selectie opheffen" hidden>×</button></div>
+      <div id="legend"></div>
+      <div id="roster"></div>
+      <output id="teamGain"></output>
+    </section>
     <section id="board" class="panel" aria-labelledby="boardTitle" hidden>
       <h2 id="boardTitle"><svg aria-hidden="true"><use href="#campaign"/></svg> Campagnebord</h2>
       <div class="columns">
@@ -119,7 +124,7 @@
         <section class="column">
           <h3>Bezig <span id="doingCount">0</span></h3>
           <div class="cards" id="doing"></div>
-          <p>Tik op een taak bij <b>Te doen</b> om te beginnen.</p>
+          <p>Tik op een taak bij <b>Te doen</b> en kies wie hem oppakt.</p>
         </section>
         <section class="column">
           <h3>Klaar <span id="doneCount">0</span></h3>
@@ -156,6 +161,12 @@
       <span class="rank" role="meter" aria-valuemin="0" aria-valuemax="3"><i></i><i></i><i></i></span>
       <span class="skillInfo"><span class="level"></span><span class="seconds"></span></span>
     </div>
+  </template>
+  <template id="person">
+    <button class="person">
+      <span class="identity"><i class="avatar"></i><span><b></b><small></small></span></span>
+      <span class="estimate"></span>
+    </button>
   </template>
   <template id="mail">
     <button class="mail">

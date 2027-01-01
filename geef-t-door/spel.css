@@ -282,32 +282,63 @@ dialog .yellow {margin:0 3% 1.4vh; font-size:1.42rem; height:9vh}
 /* Manager, colleagues and skills beside the campaign board */
 .kanban {--split:32%}
 .kanban .inbox {display:none}
-.kanban .office {height:55%; width:var(--split); border-bottom:var(--line) solid var(--ink)}
+.kanban .office {height:50%; width:var(--split); border-bottom:var(--line) solid var(--ink)}
 .kanban .calm {left:34%; transform:translate(-34%,-53%)}
 .kanban .typing {left:45%; transform:translate(-45%,-53%)}
 .kanban .chaos {width:100%; height:100%; background:url(art/team.webp) center 25%/cover}
-.kanban .skills,#team,#result {left:1.35vh; width:calc(var(--split) - 3.2vh); border-radius:2.3vh}
+.kanban .skills {display:none}
+#team,#result {position:absolute; left:1.35vh; width:calc(var(--split) - 3.2vh); border-radius:2.3vh}
 #team {
-  display:flex; justify-content:space-around; position:absolute; bottom:29vh;
-  font-size:min(1.48vw,2.1vh); padding:.55vh 0;
+  bottom:2.5vh; padding:.7vh; font-size:min(1.48vw,2.4vh); background:#fff4e3;
+  --cols:34% repeat(5,1fr);
 }
-#team span {display:grid; justify-items:center; gap:.2em}
-#team .avatar {width:min(4.4vw,6.1vh)}
-.kanban .skills {font-size:min(1.45vw,2.2vh); bottom:2.3vh}
-.kanban #levels {grid-template-columns:1fr}
-.kanban .skill {
-  display:flex; padding:0 .45em; gap:.45em; align-items:center; height:4vh;
+#teamHead {
+  border-radius:1.5vh; padding:0 .65em; color:var(--paper); background:var(--teal);
+  display:flex; justify-content:space-between; align-items:center;
+  height:5vh; font-size:1.18em; line-height:1;
 }
-.kanban .skill+.skill::before {display:none}
-.kanban .skill svg {width:1.6em; height:1.6em; padding:.12em; border-width:1px}
-.kanban .skill strong {min-width:4.7em}
-.kanban .skillInfo {margin-left:auto; font-size:1em}
-.kanban .rank {width:auto; flex:1; gap:.15em}
-.kanban .level {font-size:.87em}
-@media (max-aspect-ratio: 5/4) { .kanban .level {display:none} }
-.kanban .seconds {min-width:2.2em; text-align:right}
-.kanban #gain {font-size:.92em; right:.3em}
-.kanban #skills-title {left:.4em; font-size:.96em}
+#teamTitle {font-weight:800}
+#team.picking #teamHead {background:var(--yellow); color:var(--ink)}
+#cancel {width:5vh; margin-right:-.45em; height:100%; font-size:1.6em}
+#legend,.person {display:grid; grid-template-columns:var(--cols); align-items:center; gap:0}
+#legend {height:4.7vh; font-size:.9em; margin:0 .1em}
+#legend strong {padding-left:.45em; font-weight:800; color:#784845}
+#legend svg {width:1.8em; height:1.8em; padding:.2em; background:var(--tint); border-radius:50%; justify-self:center}
+.person {width:100%; height:6.25vh; border-top:1px solid #e8cbbb; padding:0 .12em}
+.person:disabled {opacity:1; cursor:default; -webkit-text-fill-color:currentColor}
+.person:disabled:active {transform:none}
+.identity {display:flex; align-items:center; gap:.3em; text-align:left}
+.identity b {font-weight:800}
+.identity small {display:block; font-size:.8em; color:#0a7064}
+.occupied small {color:#924309}
+#team .avatar,.owner .avatar {width:min(3.2vw,4.75vh); flex:none}
+.avatar.manager {background:url(art/rust.webp) 12% 21%/380% auto}
+.mark {width:84%; display:grid; justify-items:center; justify-self:center; font-weight:800; line-height:1.05; gap:.2em; padding:.24em 0; border-radius:.5em}
+.mark .rank {gap:.08em; width:90%}
+.mark .rank i {height:.32em; background:#e9d8c8}
+.mark .rank i.on {background:var(--accent)}
+.mark.practising {background:var(--tint); outline:1.5px solid var(--ink)}
+.estimate {display:none}
+.picking #legend {display:flex; justify-content:center; gap:.5em; font-size:1em}
+.picking .person {grid-template-columns:37% 23% 40%}
+.picking .person:enabled {background:#fff8df; border:1.5px solid #ad7941; border-radius:1.3vh}
+.picking .person:enabled:hover {background:#ffebb0}
+.picking .identity {padding-left:.32em}
+.picking .mark {display:none}
+.picking .mark.relevant {display:grid; width:88%; background:var(--tint)}
+.picking .mark.relevant::before {content:attr(data-level); font-size:.92em}
+.picking .mark.relevant b {display:none}
+.picking .estimate {display:flex; justify-self:end; align-items:center; justify-content:center;
+  gap:.35em; min-width:85%; margin-right:.25em; font-weight:800; background:var(--teal);
+  color:white; border-radius:.7em; padding:.4em .15em}
+.picking .estimate svg {width:1em}
+.picking .occupied .estimate {background:#efe1d2; color:#734329; font-size:.9em}
+#teamGain {
+  position:absolute; bottom:calc(100% + .55em); left:0; pointer-events:none; opacity:0;
+  background:var(--yellow); border:var(--line) solid; border-radius:.85em;
+  padding:.4em .7em; font-size:1.05em; font-weight:800; box-shadow:.15em .16em var(--ink);
+}
+#teamGain:empty {display:none}
 #result {
   display:grid; position:absolute; bottom:2.6vh; padding:2vh 1vh; gap:1.5vh;
   text-align:center; font-size:min(1.65vw,2.8vh);
@@ -316,7 +347,6 @@ dialog .yellow {margin:0 3% 1.4vh; font-size:1.42rem; height:9vh}
 .lost #boardResult {color:#b91635}
 #again {margin:0 3% 1vh; height:8vh; font-size:1.28em}
 #backIntro,#exitBoard {min-height:5vh}
-.kanban:has(#result:not([hidden])) .skills {display:none}
 .kanban:has(#result:not([hidden])) .office {height:63%}
 
 /* Kanban lanes */
@@ -360,16 +390,28 @@ dialog .yellow {margin:0 3% 1.4vh; font-size:1.42rem; height:9vh}
 .cards .active {border-color:#a4580a; background:#fffdf0}
 .cards .progress {height:.8vh}
 #todo .mail:hover {background:#fff1b7}
-#doing .mail {cursor:default}
-#doing .mail::after {
-  content:"Jij bent bezig"; display:block; font-size:.85em; font-weight:700; color:#80500d;
-  padding:.42em 0; border-top:1px solid #dcbb86;
-}
+#todo .chosen {background:#fff1b7; border-color:#096867; box-shadow:inset 0 0 0 2px var(--teal), 0 .32vh var(--teal)}
+#todo .work {font-weight:800; display:flex; align-items:center; gap:.28em}
+#todo .chosen .work {color:var(--ink)}
+#doing .mail,#done .mail {cursor:default; opacity:1; -webkit-text-fill-color:currentColor}
+#doing .mail {padding:.37em .48em; gap:.25em}
+#doing .sender,#done .sender {justify-content:space-between; gap:.08em}
+#doing .text {gap:.27em}
+#doing .category,#done .category {padding:.22em .36em; font-size:.74em}
+.owner {display:flex; align-items:center; gap:.2em; font-size:.79em}
+.owner .avatar {display:block; width:1.9em}
+#done .owner .avatar {display:none}
+#done .late .times {color:#bd1134}
+.done.late .question::after {content:" · Te laat"; color:#bd1134; font-size:.85em}
+#messages .mail:disabled:not(.started) {cursor:default; opacity:.82}
+#messages .mail:disabled {-webkit-text-fill-color:currentColor}
 #done .mail {border-color:#327b62; box-shadow:0 .32vh #327b62; padding-right:1.85em}
 #done .times {position:absolute; top:.5em; right:.32em; font-size:1.15em}
 #done .progress {display:none}
 @media (max-aspect-ratio: 5/4) {
   .kanban {--split:30%}
   .cards .mail {font-size:1.75vw}
-  .kanban .rank {gap:.09em}
+  #team {font-size:1.52vw}
 }
+#todo .work {font-size:.98em}
+#doing .mail:active {transform:none}
