@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zebra Murdoku – Het verdwenen koekje</title>
-<link rel="stylesheet" href="style.css?v=2">
-<script defer src="puzzle.js?v=2"></script>
-<script defer src="game.js?v=2"></script>
+<link rel="stylesheet" href="style.css?v=3">
+<script defer src="puzzle.js?v=3"></script>
+<script defer src="game.js?v=3"></script>
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -40,7 +40,7 @@
 </div>
 <main>
 <header>
-<svg class="mascot" aria-hidden="true"><use href="art.svg#detective"/></svg>
+<svg class="mascot" aria-hidden="true"><use href="art.svg?v=3#detective"/></svg>
 <div><h1>Zebra <span>Murdoku</span><svg viewBox="0 0 42 50" aria-hidden="true"><path d="M4 20L11 1Q18 -1 18 5L8 22ZM15 28L36 13Q44 14 39 21L18 32ZM19 40L38 39Q45 44 39 48L19 45Z"/></svg></h1>
 <p>Wie heeft het laatste koekje opgegeten?</p></div>
 </header>
@@ -55,6 +55,7 @@
 </section>
 <section class="suspects">
 <div class="heading"><h2><svg><use href="#glass"/></svg>De verdachten</h2><span id="counter"></span></div>
+<div id="activeClue" aria-live="polite"></div>
 <div id="cards"></div>
 <button class="primary" id="verify"><svg><use href="#check"/></svg>Controleer</button>
 <button class="primary" hidden id="share"><svg><use href="#shareIcon"/></svg>Deel je resultaat</button>

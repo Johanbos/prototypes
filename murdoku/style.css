@@ -19,7 +19,7 @@ h1 svg{position:absolute;top:-.12em;width:.52em;fill:#ffb926}
 header p{font-size:calc(var(--board)*.049);margin-top:7px;letter-spacing:-.02em}
 .layout{display:grid;grid-template-columns:var(--board) 1fr;gap:clamp(26px,3.8vw,54px)}
 .field,.suspects{display:flex;flex-direction:column;gap:18px}
-#board{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);aspect-ratio:1;border:4px solid;border-radius:24px;overflow:hidden;box-shadow:0 5px var(--ink);background:var(--ink)}
+#board{display:grid;grid-template-columns:repeat(var(--size),1fr);grid-template-rows:repeat(var(--size),1fr);aspect-ratio:1;border:4px solid;border-radius:24px;overflow:hidden;box-shadow:0 5px var(--ink);background:var(--ink)}
 button{cursor:pointer;color:inherit;font:inherit;background:white;touch-action:manipulation;display:flex;justify-content:center;align-items:center;gap:9px;border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 3px var(--ink);transition:transform .12s,background-color .12s;padding:0}
 button:active:not(.tile){transform:translateY(2px);box-shadow:0 1px}
 button:focus-visible{outline:4px solid #236be0;outline-offset:3px}
@@ -115,4 +115,66 @@ dialog{padding:28px 17px}
 @media(max-width:840px){
   .tools button{flex-direction:column;min-height:54px;font-size:14px;gap:3px;border-radius:13px}
   .tools{gap:7px}
+}
+
+/* Board size selector */
+fieldset{border:0;padding:0;margin:20px 0;min-width:0}
+legend{margin:auto;padding-bottom:13px}
+.sizes{display:flex;gap:8px}
+.sizes label{flex:1;cursor:pointer;position:relative}
+.sizes input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;margin:0}
+.sizes span{display:grid;place-items:center;height:48px;border:2px solid;border-radius:12px;box-shadow:0 2px;background:white;font:700 19px Fredoka,sans-serif}
+.sizes input:checked+span{background:var(--gold);box-shadow:0 3px}
+.sizes input:focus-visible+span{outline:3px solid #236be0;outline-offset:3px}
+#activeClue{display:none}
+.large .tile:before{display:none}
+.large .tile svg{width:93%;height:93%}
+.large .tile[data-prop=cookie] svg{width:86%;height:86%}
+.large .target{box-shadow:inset 0 0 0 3px white}
+.large .choices{grid-template-columns:repeat(3,1fr);gap:8px}
+.large .choices button{padding:5px;flex-direction:column;gap:2px;font-size:15px}
+.large .choices .portrait{width:38px;height:38px;margin:0}
+.large #answer:empty{margin:0}
+.large .card .done{width:17px;height:17px;top:6px;right:6px}
+@media(min-width:841px){
+  .large{--board:clamp(420px,min(62vh,46vw),620px)}
+  .large main{width:min(96%,calc(var(--board)*2.12 + 32px));padding-top:18px}
+  .large header{margin-bottom:20px}
+  .large h1{font-size:min(62px,6vw)}
+  .large header p{font-size:min(21px,2vw)}
+  .large .mascot{width:min(130px,13vw)}
+  .large .layout{gap:clamp(18px,2.4vw,36px)}
+  .large .field{align-self:start;position:sticky;top:16px}
+  .large #cards{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:1fr;gap:10px}
+  .large .suspects{min-width:0;gap:13px}
+  .large h2{font-size:28px}
+  .large .card{padding:6px 9px;gap:8px;border-radius:15px;border-width:2px}
+  .large .portrait{width:clamp(38px,4.2vw,58px)}
+  .large strong{font-size:21px}
+  .large .clue{font-size:clamp(14px,1.15vw,16px)}
+  .large .tools button{font-size:clamp(14px,1.3vw,17px)}
+  .large .bottom{width:min(10vw,150px)}
+  .large .top{width:min(14vw,200px)}
+}
+@media(max-width:840px){
+  .large main{width:min(95vw,500px);padding-top:12px}
+  .large header{margin-bottom:12px}
+  .large .layout{gap:12px}
+  .large .suspects{gap:9px}
+  .large .tools button{min-height:44px;gap:1px;font-size:13px}
+  .large #cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;grid-template-rows:none}
+  body[data-size="6"] #cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .large .card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px 1px 5px;box-shadow:0 2px}
+  .large .card[aria-pressed=true]{background:var(--gold)}
+  .large strong{font-size:15px;line-height:1;margin:0}
+  .large .card .portrait{width:32px;height:32px;margin:0}
+  .large .clue{display:none}
+  .large #activeClue{display:grid;place-items:center;font-size:15px;text-align:center;padding:5px 8px;min-height:49px;background:#fff0af;border:2px solid;border-radius:13px}
+  .large .card .done{top:3px;right:2px;width:14px;height:14px}
+  .large #board{border-radius:13px}
+  .large .target{box-shadow:inset 0 0 0 2px white}
+}
+@media(max-width:440px){
+  .sizes{gap:5px}
+  .sizes span{font-size:clamp(14px,4.2vw,18px);height:44px;border-radius:10px}
 }

@@ -1,29 +1,39 @@
 const $ = id => document.getElementById(id);
 
 const colors = {
+  E: ['roze','#ffbccc'], F: ['oranje','#ffc18c'],
+  G: ['turkoois','#8ce3d6'], H: ['blauwpaars','#a7b5f7'],
+  I: ['lime','#e2f083'], J: ['zand','#ebd2b7'],
+  K: ['lila','#f4b4f1'], L: ['grijs','#c7d1d6'],
   A: ['groen', '#c4eaae', 'M3 16l-2 -6 6 5 1 -12 4 11 7 -6 -4 8Z'],
   B: ['blauw', '#b6e5fa', 'M1 8q2 3 5 0t6 0t6 0v2q-3 3 -6 0t-6 0t-5 0Z'],
   C: ['paars', '#e3d1fa', 'M10 1l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2Z'],
   D: ['geel', '#ffe4a0', 'M2 12h4v3H2zM9 5h4v3H9zM15 12h3v3h-3z']
 };
-const zebras = [
+const herd = [
   ['zoe','Zoë','#ffd5de'], ['max','Max','#c7e6ff'],
-  ['pip','Pip','#bcf0da'], ['bo','Bo','#ffe2a6']
+  ['pip','Pip','#bcf0da'], ['bo','Bo','#ffe2a6'],
+  ['luna','Luna','#ffe9b6'], ['sam','Sam','#a7e4f9'],
+  ['mila','Mila','#e4d3ff'], ['finn','Finn','#ffccbf'],
+  ['noor','Noor','#aededa'], ['kai','Kai','#bbe7fa'],
+  ['tess','Tess','#ffddda'], ['daan','Daan','#cdd6ff']
 ];
-let areas, props, cookie, clues, tiles, cards;
+let size, zebras, areas, props, cookie, clues, tiles, cards;
 const empty = () => zebras.map(() => -1);
-let spots = empty(), selected = 0, solved = false;
-const icon = (id, cls = '') => '<svg aria-hidden="true" class="'+cls+'"><use href="art.svg#'+id+'"/></svg>';
+let spots, selected, solved;
+const icon = (id, cls = '') => '<svg aria-hidden="true" class="'+cls+'"><use href="art.svg?v=3#'+id+'"/></svg>';
 const portrait = z => '<span class="portrait" style="--tint:'+z[2]+'">'+icon(z[0])+'</span>';
 function makeTile(area,i){
   const tile = document.createElement('button');
   const [,color,path] = colors[area];
   tile.className = 'tile';
   tile.style.setProperty('--color',color);
-  tile.style.setProperty('--detail', 'url("data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 20 20\'><path fill=\'%23363a29\' d=\''+path+'\'/></svg>")');
-  const edge = other => other === area ? '2px dashed #2420204a' : '3px solid #201f21';
-  if(i % 4) tile.style.borderLeft = edge(areas[i-1]);
-  if(i >= 4) tile.style.borderTop = edge(areas[i-4]);
+  if (path) tile.style.setProperty('--detail', 'url("data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 20 20\'><path fill=\'%23363a29\' d=\''+path+'\'/></svg>")');
+  const edge = other => other === area
+    ? (size > 4 ? '1px dashed #24202066' : '2px dashed #2420204a')
+    : (size > 4 ? '2px solid #201f21' : '3px solid #201f21');
+  if(i % size) tile.style.borderLeft = edge(areas[i-1]);
+  if(i >= size) tile.style.borderTop = edge(areas[i-size]);
   if(props[i]){
     tile.dataset.prop = props[i][0];
     tile.innerHTML = icon(props[i][0]);
@@ -46,6 +56,11 @@ function makeCard(z,n){
 }
 function start(puzzle){
   ({areas, props, cookie, clues} = puzzle);
+  size = clues.length;
+  zebras = herd.slice(0,size);
+  document.body.dataset.size = size;
+  document.body.classList.toggle('large',size > 4);
+  $('board').style.setProperty('--size',size);
   $('board').replaceChildren();
   $('cards').replaceChildren();
   tiles = [...areas].map(makeTile);
@@ -55,14 +70,16 @@ function start(puzzle){
   selected = 0;
   render('Plaats één zebra per rij, kolom en kleurgebied.');
 }
-function newPuzzle(){
+function newPuzzle(requested){
   let seed, next;
   do {
     seed = Math.floor(Math.random() * 4294967295) + 1;
-    next = puzzleFor(seed);
-  } while (next.cookie === cookie || next.areas === areas);
+    next = puzzleFor(seed, requested);
+  } while (requested === size && (next.cookie === cookie || next.areas === areas));
   const url = new URL(location.href);
   url.searchParams.set('p', seed);
+  if (requested === 4) url.searchParams.delete('size');
+  else url.searchParams.set('size', requested);
   history.replaceState(null, '', url);
   start(next);
 }
@@ -70,8 +87,11 @@ function render(message){
   tiles.forEach((tile,i) => {
     const n = spots.indexOf(i);
     const name = props[i]?.[1] ?? zebras[n]?.[1] ?? 'leeg';
-    tile.setAttribute('aria-label', 'Rij '+(Math.floor(i/4)+1)+', kolom '+(i%4+1)+', '+colors[areas[i]][0]+', '+name);
-    if(props[i]) return;
+    tile.setAttribute('aria-label', 'Rij '+(Math.floor(i/size)+1)+', kolom '+(i%size+1)+', '+colors[areas[i]][0]+', '+name);
+    if(props[i]){
+      tile.classList.toggle('target', props[i][0] === clues[selected]?.[2]);
+      return;
+    }
     tile.setAttribute('aria-disabled',solved);
     tile.classList.toggle('occupied',n !== -1);
     if(tile.dataset.value !== String(n)){
@@ -84,7 +104,10 @@ function render(message){
     card.setAttribute('aria-disabled',solved);
     card.lastElementChild.style.display = spots[n] === -1 ? 'none' : '';
   });
-  $('counter').textContent = spots.filter(i=>i >= 0).length+' / 4';
+  $('activeClue').textContent = selected >= 0
+    ? zebras[selected][1]+' · '+clues[selected][0]
+    : solved ? 'Goed gespeurd!' : 'Alle zebra’s staan op het bord!';
+  $('counter').textContent = spots.filter(i=>i >= 0).length+' / '+size;
   $('share').hidden = !solved;
   $('verify').hidden = solved;
   if(message) $('hint').textContent = message;
@@ -119,10 +142,19 @@ $('rules').onclick = () => show('Spelregels',`
   <ol>
   <li>Kies een zebra. Lees de aanwijzing en tik op een leeg vakje. Tik op een geplaatste zebra om die weg te halen.</li>
   <li>Zet in elke rij (↔), kolom (↕) en elk kleurgebied precies één zebra.</li>
+  <li>Links en rechts zijn in dezelfde rij. Boven en onder zijn in dezelfde kolom. Zonder getal mag er ruimte tussen zitten.</li>
   <li>Tik op Controleer. De zebra in het kleurgebied van het koekje heeft ervan gesnoept!</li>
   </ol>`,'Begrepen!');
 $('newGame').onclick = () => {
-  show('Nieuwe puzzel?', '<p>Weet je zeker dat je een nieuwe puzzel wilt? Je voortgang op dit bord gaat verloren.</p>', 'Ja, nieuwe puzzel', newPuzzle);
+  const options = sizes.map(n =>
+    `<label><input type="radio" name="size" value="${n}" ${size === n ? 'checked' : ''}><span>${n}×${n}</span></label>`
+  ).join('');
+  show('Nieuwe puzzel?', `
+    <fieldset><legend>Kies de grootte van het bord</legend>
+      <div class="sizes">${options}</div>
+    </fieldset>
+    <p>Weet je het zeker? Je voortgang op dit bord gaat verloren.</p>`,
+    'Ja, nieuwe puzzel', () => newPuzzle(Number(popup.querySelector('input:checked').value)));
   const cancel = document.createElement('button');
   cancel.id = 'cancel';
   cancel.textContent = 'Annuleren';
@@ -136,11 +168,11 @@ $('resetGame').onclick = () => {
     () => start({areas, props, cookie, clues}));
 };
 function problem(){
-  if(spots.includes(-1)) return 'Plaats eerst alle vier de zebra’s op het bord.';
-  for(const [name, group] of [['rij', i=>Math.floor(i/4)], ['kolom', i=>i%4], ['kleur', i=>areas[i]]]){
-    if(new Set(spots.map(group)).size < 4) return 'Er staan twee zebra’s in dezelfde '+(name === 'kleur' ? 'kleurzone' : name)+'.';
+  if(spots.includes(-1)) return 'Plaats eerst alle zebra’s op het bord.';
+  for(const [name, group] of [['rij', i=>Math.floor(i/size)], ['kolom', i=>i%size], ['kleur', i=>areas[i]]]){
+    if(new Set(spots.map(group)).size < size) return 'Er staan twee zebra’s in dezelfde '+(name === 'kleur' ? 'kleurzone' : name)+'.';
   }
-  const wrong = zebras.findIndex((z,n) => !clues[n][1](spots[n]));
+  const wrong = clues.findIndex((clue,n) => !clue[1](spots[n]));
   if(wrong >= 0) return 'Kijk nog eens naar de aanwijzing van '+zebras[wrong][1]+'.';
 }
 $('verify').onclick = () => {
@@ -166,7 +198,7 @@ $('verify').onclick = () => {
 };
 async function share(){
   const url = location.href;
-  const text = '🦓 Ik heb het koekjesmysterie van Zebra Murdoku opgelost! Kun jij het ook?';
+  const text = `🦓 Ik heb het koekjesmysterie van Zebra Murdoku (${size}×${size}) opgelost! Kun jij het ook?`;
   if(navigator.share){
     try { await navigator.share({title:'Zebra Murdoku',text,url}); return }
     catch(error){ if(error.name === 'AbortError') return }
@@ -179,5 +211,7 @@ async function share(){
   }
 }
 $('share').onclick = share;
-const seed = Number(new URLSearchParams(location.search).get('p'));
-start(puzzleFor(Number.isInteger(seed) && seed > 0 && seed <= 4294967295 ? seed : 0));
+const params = new URLSearchParams(location.search);
+const seed = Number(params.get('p'));
+const requested = Number(params.get('size'));
+start(puzzleFor(Number.isInteger(seed) && seed > 0 && seed <= 4294967295 ? seed : 0, sizes.includes(requested) ? requested : 4));
