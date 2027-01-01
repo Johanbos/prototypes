@@ -123,7 +123,7 @@ function refresh() {
   }
   const lost = missed >= missLimit;
   const count = inbox.filter(mail => !mail.done).length;
-  const stress = lost ? 5 : Math.min(5, 1 + count);
+  const stress = lost ? 5 : Math.min(5, Math.max(1, Math.ceil(count / 2)));
   $('main').classList.toggle('lost', lost);
   $('#missed').textContent = missed + ' / ' + missLimit;
   $('#missed').classList.toggle('warning', missed > 0);
