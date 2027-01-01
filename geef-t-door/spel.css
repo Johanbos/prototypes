@@ -1,0 +1,168 @@
+@font-face {
+  font-family: Baloo;
+  src: url(art/baloo-2.woff2) format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+}
+:root {
+  --ink: #390e28;
+  --paper: #ffefd9;
+  --teal: #096867;
+  --yellow: #ffdb39;
+  --line: max(2px, .34vmin);
+  --bar: clamp(48px, 8.6vh, 6vw);
+  --split: clamp(51%, 114vh, 60%);
+  font: 700 min(2.6vh, 1.75vw)/1.15 Baloo, sans-serif;
+  color: var(--ink);
+  background: var(--ink);
+}
+* {box-sizing:border-box}
+body,h1,h2 {margin:0}
+body {overflow:hidden; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent}
+button {
+  background:none; border:none; font:inherit; color:inherit; padding:0;
+  display:flex; align-items:center; justify-content:center; gap:.45em;
+  cursor:pointer; touch-action:manipulation;
+}
+button:focus-visible {outline:3px solid #278de5; outline-offset:-4px}
+button:active {transform:translateY(2px)}
+svg {width:1.13em; height:1em; stroke:currentColor; fill:none; stroke-width:2.4; stroke-linejoin:round; stroke-linecap:round; flex:none}
+[hidden],aside {display:none!important}
+.sr {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+main {
+  position:relative; height:100vh; height:100dvh; max-width:210vh; margin:auto;
+  background:linear-gradient(165deg,#ffc4a0,#ffab98 78%,#e37e67);
+}
+header {
+  height:var(--bar); background:linear-gradient(#350821,#47112d);
+  color:var(--paper); display:flex; align-items:center;
+  font-size: min(2.55vw,4.35vh); font-weight:800;
+}
+h1 {
+  width:min(32vw,56vh); aspect-ratio:540/71; text-indent:-100vw; overflow:hidden;
+  background:url(art/rust.webp) 0 0/309.63% auto;
+  mask-image:linear-gradient(to right,#000 96%,transparent);
+}
+header>div,#options {
+  height:67%; border-left:var(--line) solid #ffe6c8;
+  display:flex; align-items:center; justify-content:center; gap:.65em; flex:auto;
+}
+.date {margin-left:2%}
+time {font-variant-numeric:tabular-nums; min-width:2.6em}
+#options {flex:none; width:7.3%; height:100%; border:0; position:relative}
+#options::before {content:""; position:absolute; left:0; top:16.5%; height:67%; border-left:var(--line) solid}
+#options:hover {color:var(--yellow)}
+#meter {display:flex; gap:.12em; --fill:#26d7b8}
+#meter i {width:1.08em; height:.63em; border-radius:.14em; background:#ffe9cf; transition:background .3s}
+#meter i:first-child,#meter .on {background:var(--fill)}
+.office {position:absolute; inset:var(--bar) auto 0 0; width:calc(var(--split) + 1%); overflow:hidden; container-type:size}
+/* The office occupies the first 1030 pixels below the HUD in each 1672 × 941 illustration. */
+.scene {
+  position:absolute; width:max(100%,118cqh); height:max(100%,84cqw);
+  left:40%; top:53%; transform:translate(-40%,-53%);
+  background:url(art/rust.webp) left bottom/162.34% auto no-repeat;
+  transition:opacity .28s;
+}
+.typing {background-image:url(art/werk.webp); opacity:0}
+.chaos {background-image:url(art/drukte.webp); opacity:0}
+.working .typing,.busy .chaos {opacity:1}
+.panel {
+  background:radial-gradient(ellipse,#fff5e3,var(--paper));
+  border:var(--line) solid; border-radius:4vh; padding:1.35vh;
+  box-shadow:.55vh .65vh var(--ink); color:var(--ink);
+}
+.inbox {position:absolute; inset:calc(var(--bar) + 2.4vh) 1.9vh 2.8vh var(--split); display:flex; flex-direction:column; gap:1vh}
+h2 {
+  display:flex; align-items:center; gap:.55em; flex:none;
+  background:linear-gradient(110deg,#0d7170,var(--teal)); color:var(--paper);
+  font-size: min(3.2vw,5.55vh); font-weight:800; border-radius:2.7vh 2.7vh 1.3vh 1.3vh;
+  padding:0 5%; height:10.4vh;
+}
+h2 svg {width:1.26em; height:1.12em}
+#count,#total {
+  display:grid; place-items:center; margin-left:auto; background:var(--paper); color:var(--ink);
+  font-size:.86em; min-width:1.55em; height:1.55em; padding:0 .25em; border-radius:2em;
+}
+#count.unread {color:white; background:#e70e35; border:2px solid white}
+#empty {flex:auto; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:.4em; text-align:center}
+.tray {
+  width:min(24vw,40vh); aspect-ratio:390/260; mix-blend-mode:darken;
+  background:url(art/rust.webp) 89.38% 49.34% / 428.72% auto;
+  mask-image:radial-gradient(ellipse closest-side,#000 90%,transparent 112%);
+}
+#headline {font-size:1.7rem; font-weight:800}
+#subtitle {font-size:1.03rem; color:#7a4d47; max-width:94%}
+.yellow {
+  background:linear-gradient(#ffe44a,#ffd738); border:calc(1.3 * var(--line)) solid;
+  border-radius:3.3vh; box-shadow:.42vh .65vh var(--ink); font-size:1.84rem; font-weight:800;
+  height:11vh; flex:none; margin:0 6% 3.2vh;
+}
+.yellow:hover {background:#ffe959}
+.yellow:active {box-shadow:0 .25vh var(--ink)}
+#archive {
+  min-height:8.1vh; background:#f7dabc; border:var(--line) solid #643342;
+  border-radius:1.3vh 1.3vh 2.5vh 2.5vh; padding:0 5%;
+  justify-content:flex-start; font-size:1.35rem; font-weight:800;
+}
+#archive:hover {background:#ffcf95}
+#total {background:var(--ink); color:var(--paper)}
+#messages,#history {flex:1; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#a78077 transparent; padding:.3vh}
+.mail {
+  width:100%; text-align:left; justify-content:flex-start; position:relative;
+  border:max(1.5px,.23vh) solid #dcbba8; border-radius:1.65vh;
+  min-height:9.72vh; padding:.7vh 2.5%; gap:.6rem; overflow:hidden;
+  background:#fff6e8; font-size:1.04rem; font-weight:600; line-height:1.08;
+}
+.mail+.mail {margin-top:.65vh}
+.mail::before {content:""; width:.74rem; height:.74rem; background:#f41236; border-radius:100%; flex:none}
+.mail.started:not(.active)::before {background:#ffab26}
+.text {display:grid; flex:1; gap:.05em}
+.text b {font-weight:800; font-size:1.25em}
+.avatar {
+  width:2.95rem; aspect-ratio:1; border-radius:100%; flex:none;
+  background:url(art/drukte.webp) 69.55% var(--y) / 2322.22% auto;
+}
+.duration {font-weight:800; color:var(--teal); white-space:nowrap; font-size:.94rem}
+.progress {position:absolute; bottom:0; left:0; height:.47vh; width:100%; background:#ec9220; transform:scaleX(0); transform-origin:left}
+.mail.active {border-color:var(--teal); background:#d8f8e9}
+.active .progress {background:#07a689; height:.66vh}
+.active::before {background:#079184; animation:pulse .82s infinite alternate}
+@keyframes pulse {to {box-shadow:0 0 0 .28rem #31bd9950}}
+.mail.done {background:#b4efba; border-color:#298554; pointer-events:none}
+.done::before {display:none}
+.done .duration {display:flex; color:#168250; font-size:1.35em}
+.flying {position:fixed; z-index:2; margin:0; pointer-events:none}
+dialog {width:min(80vh,60vw); max-height:85vh; text-align:center}
+dialog[open] {display:flex; flex-direction:column; gap:2vh}
+dialog::backdrop {background:#33071fb0}
+dialog h2 {justify-content:center}
+dialog .yellow {margin:0 3% 1.4vh; font-size:1.42rem; height:9vh}
+#restart {min-height:6vh}
+#history {line-height:1.4; white-space:pre-line}
+#history .mail {display:flex; align-items:center}
+@media (max-aspect-ratio: 8/5) {
+  :root {--split:55%}
+}
+@media (max-aspect-ratio: 5/4) {
+  :root {--split:51%; font-size:1.96vw}
+}
+@media (orientation:portrait) {
+  main,dialog[open] {display:none}
+  aside {
+    display:flex!important; position:fixed; inset:0; align-items:center; justify-content:center;
+    flex-direction:column; gap:3vw; color:var(--paper); font-size:4.7vw;
+  }
+  aside svg {font-size:26vw; color:var(--yellow)}
+  aside strong {font-size:8vw}
+}
+@media (prefers-reduced-motion: reduce) {
+  * {animation:none!important; transition:none!important}
+}
+@media (max-aspect-ratio: 8/5) {
+  .chaos {
+    width:100%; height:100%; background:url(art/team.webp) center 22%/cover;
+  }
+}
+@media (orientation:portrait) {
+  dialog::backdrop {background:transparent}
+}
