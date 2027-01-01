@@ -47,8 +47,7 @@ header>div,#options {
   height:67%; border-left:var(--line) solid #ffe6c8;
   display:flex; align-items:center; justify-content:center; gap:.65em; flex:auto;
 }
-.date {margin-left:2%}
-time {font-variant-numeric:tabular-nums; min-width:2.6em}
+.misses {margin-left:2%}
 #options {flex:none; width:7.3%; height:100%; border:0; position:relative}
 #options::before {content:""; position:absolute; left:0; top:16.5%; height:67%; border-left:var(--line) solid}
 #options:hover {color:var(--yellow)}
@@ -65,7 +64,7 @@ time {font-variant-numeric:tabular-nums; min-width:2.6em}
 }
 .typing {background-image:url(art/werk.webp); opacity:0}
 .chaos {background-image:url(art/drukte.webp); opacity:0}
-.working .typing,.busy .chaos {opacity:1}
+.working .typing,.busy .desperate,.lost .chaos {opacity:1}
 .panel {
   background:radial-gradient(ellipse,#fff5e3,var(--paper));
   border:var(--line) solid; border-radius:4vh; padding:1.35vh;
@@ -130,7 +129,7 @@ h2 svg {width:1.26em; height:1.12em}
 @keyframes pulse {to {box-shadow:0 0 0 .28rem #31bd9950}}
 .mail.done {background:#b4efba; border-color:#298554; pointer-events:none}
 .done::before {display:none}
-.done .duration {display:flex; color:#168250; font-size:1.35em}
+.done .times {display:flex; color:#168250; font-size:1.35em}
 .flying {position:fixed; z-index:2; margin:0; pointer-events:none}
 dialog {width:min(80vh,60vw); max-height:85vh; text-align:center}
 dialog[open] {display:flex; flex-direction:column; gap:2vh}
@@ -213,5 +212,44 @@ dialog .yellow {margin:0 3% 1.4vh; font-size:1.42rem; height:9vh}
 .text {gap:.13em}
 .mail {gap:.48rem; padding-inline:2%}
 .duration {font-variant-numeric:tabular-nums}
-.mail.started:not(.active):not(.done) .duration::before {content:"Ⅱ "; color:#995019}
+.mail.started:not(.active):not(.done) .work::before {content:"Ⅱ "; color:#995019}
 @media (orientation:portrait) { .flying {display:none} }
+
+/* The countdown is separate from the work remaining on a task. */
+#missed {
+  display:inline-flex; justify-content:center; min-width:3.1em;
+  border-radius:1em; background:var(--paper); color:var(--ink);
+  padding:.12em .5em; font-size:.86em; font-variant-numeric:tabular-nums;
+}
+#missed.warning {background:#ffc36b}
+#missed.danger {background:#e8103a; color:white}
+#missNote {
+  position:absolute; pointer-events:none; top:calc(var(--bar) + 1vh); left:calc(var(--split) - 2vh);
+  transform:translateX(-100%); background:#c21a36; color:white;
+  padding:.4em .8em; border-radius:1em; border:var(--line) solid var(--ink);
+  box-shadow:0 .2em var(--ink); font-size:1.15rem; opacity:0;
+}
+.desperate {width:100%; height:100%; background:url(art/wanhoop.webp) center 42%/cover; opacity:0}
+.times {display:grid; justify-items:end; gap:.3em; font-size:.88rem; font-variant-numeric:tabular-nums}
+.deadline {display:flex; align-items:center; gap:.26em; font-size:1.08em; font-weight:800;
+  padding:.14em .46em; border-radius:.6em; background:#f7e3cb; white-space:nowrap}
+.deadline svg {width:1em}
+.urgent .deadline {background:#c81735; color:white}
+.urgent:not(.active) {border-color:#e35e57}
+.urgent:not(.active):not(.done) {background:#ffebe1}
+.work {font-weight:700; color:var(--teal); white-space:nowrap}
+#tooLate {display:none; width:60%; height:22vh}
+.lost #tooLate {display:block}
+.lost .tray,.lost .skills,.lost #missNote {display:none}
+.lost #headline {font-size:2.6rem; color:#b91635}
+.lost #subtitle {max-width:90%; white-space:pre-line; line-height:1.45}
+.lost h2 {background:#ab1931}
+.lost #count {display:none}
+.skillInfo {display:flex; gap:.36em; align-items:baseline; font-size:.88em}
+.level {color:#624150; font-weight:700}
+.seconds {font-size:1.13em}
+.rank {gap:.22em}
+.rank i {height:.53em}
+#gain:empty {display:none}
+#missNote:empty {display:none}
+.level::after {content:" ·"}

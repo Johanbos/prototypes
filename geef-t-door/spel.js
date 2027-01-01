@@ -3,6 +3,8 @@
 const $ = selector => document.querySelector(selector);
 const secondsByLevel = [10, 7, 5, 3, 1];
 const categories = ['Video', 'Tekst', 'Budget', 'Planning', 'Ontwerp'];
+const tasksPerLevel = 3;
+const missLimit = 5;
 const skills = new Map();
 const portraits = {Sam: 232, Noor: 324, Bram: 417, Liv: 513};
 // Seconds since the previous delivery, sender, task, skill.
@@ -31,7 +33,7 @@ const list = $('#messages');
 const dialog = $('dialog');
 const portrait = matchMedia('(orientation: portrait)');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-let elapsed, next, due, active, inbox, archive, running, previous;
+let elapsed, next, due, missed, active, inbox, archive, running, previous;
 let frame;
 const effects = new Set();
 
@@ -60,7 +62,7 @@ function dealSkills() {
     tile.querySelector('strong').textContent = name;
     tile.querySelector('.rank').setAttribute('aria-label', name);
     $('#levels').append(tile);
-    const skill = {name, level, tile};
+    const skill = {name, level, tile, practice:0};
     skills.set(name, skill);
     drawSkill(skill);
   }
@@ -72,23 +74,34 @@ function seconds(skill) {
 
 function drawSkill(skill) {
   const rank = skill.tile.querySelector('.rank');
-  rank.setAttribute('aria-valuenow', skill.level);
-  [...rank.children].forEach((bar, i) => bar.classList.toggle('on', i < skill.level));
+  const maxed = skill.level === secondsByLevel.length;
+  const filled = maxed ? tasksPerLevel : skill.practice;
+  rank.setAttribute('aria-valuenow', filled);
+  rank.setAttribute('aria-valuetext', maxed ? 'Hoogste niveau' :
+    'Niveau ' + skill.level + ', ' + filled + ' van ' + tasksPerLevel + ' taken');
+  [...rank.children].forEach((bar, i) => bar.classList.toggle('on', i < filled));
+  skill.tile.querySelector('.level').textContent = 'Niv. ' + skill.level;
   skill.tile.querySelector('.seconds').textContent = seconds(skill) + ' s';
 }
 
 function train(skill) {
   if (skill.level === secondsByLevel.length) return;
   const before = seconds(skill);
-  skill.level++;
-  drawSkill(skill);
-  // A paused task keeps its completed fraction. Only the time still needed changes.
-  for (const mail of inbox) {
-    if (!mail.done && mail.skill === skill) showRemaining(mail);
+  skill.practice++;
+  if (skill.practice === tasksPerLevel) {
+    skill.practice = 0;
+    skill.level++;
+    // A paused task keeps its completed fraction when the skill improves.
+    for (const mail of inbox) {
+      if (!mail.done && mail.skill === skill) showRemaining(mail);
+    }
   }
+  drawSkill(skill);
   pop(skill.tile.querySelector('svg'));
   const gain = $('#gain');
-  gain.textContent = skill.name + ' ↑  ' + before + ' s → ' + seconds(skill) + ' s';
+  gain.textContent = skill.name + (skill.practice ?
+    '  ' + skill.practice + '/' + tasksPerLevel :
+    ' ↑  ' + before + ' s → ' + seconds(skill) + ' s');
   animate(gain, [
     {opacity:0, transform:'translateY(.5em)'},
     {opacity:1, transform:'none', offset:.12},
@@ -101,8 +114,13 @@ function refresh() {
   for (const skill of skills.values()) {
     skill.tile.classList.toggle('current', skill === active?.skill);
   }
-  const count = inbox.length;
-  const stress = Math.min(5, 1 + count);
+  const lost = missed >= missLimit;
+  const count = inbox.filter(mail => !mail.done).length;
+  const stress = lost ? 5 : Math.min(5, 1 + count);
+  $('main').classList.toggle('lost', lost);
+  $('#missed').textContent = missed + ' / ' + missLimit;
+  $('#missed').classList.toggle('warning', missed > 0);
+  $('#missed').classList.toggle('danger', missed >= missLimit - 1);
   $('#count').textContent = count;
   $('#count').classList.toggle('unread', count > 0);
   $('#total').textContent = archive.length;
@@ -110,41 +128,45 @@ function refresh() {
   $('#meter').style.setProperty('--fill', stress === 5 ? '#ff123e' : stress >= 3 ? '#ffb53b' : '#26d7b8');
   [...$('#meter').children].forEach((bar, i) => bar.classList.toggle('on', i < stress));
   $('.office').classList.toggle('working', Boolean(active));
-  $('.office').classList.toggle('busy', stress === 5);
+  $('.office').classList.toggle('busy', stress >= 4 && !lost);
 
-  const finished = next === deliveries.length && count === 0;
+  // A completed row may still be flying to the archive.
+  const finished = lost || (next === deliveries.length && inbox.length === 0);
   if (finished) running = false;
-  list.hidden = !count;
-  $('#empty').hidden = count > 0;
+  list.hidden = lost || inbox.length === 0;
+  $('#empty').hidden = !list.hidden;
   $('#start').hidden = running;
   $('#archive').hidden = !running && !finished;
   $('#start').firstChild.textContent = finished ? 'Nog een keer ' : 'Start de dag ';
-  $('#headline').textContent = finished ? 'Alles afgehandeld!' : 'Geen nieuwe mail';
-  $('#subtitle').textContent = finished ? 'Alle ' + archive.length + ' mails zitten in het archief.' :
-    running ? 'Tik op een mail om te beginnen.' : '';
+  $('#headline').textContent = lost ? 'Game over' : finished ?
+    (missed ? 'Dag voorbij!' : 'Alles afgehandeld!') : 'Geen nieuwe mail';
+  $('#subtitle').textContent = lost ? 'Je hebt vijf deadlines gemist.\nOp tijd afgerond: ' + archive.length :
+    finished ? archive.length + ' op tijd afgerond · ' + missed + ' gemist' :
+    running ? 'Tik op een mail om te beginnen.' : 'Bij vijf gemiste deadlines is het game over.';
 }
 
 function reset(start) {
   cancelAnimationFrame(frame);
-  // Keep the skills visible on the start screen for the entire coming round.
-  if (!start || archive?.length) dealSkills();
-  elapsed = next = 0;
+  if (!start || missed || archive?.length) dealSkills();
+  elapsed = next = missed = 0;
   due = deliveries[0][0] * 1000;
   active = null;
   inbox = [];
   archive = [];
   running = start;
   list.replaceChildren();
-  $('#clock').textContent = start ? '09:00' : '08:59';
+  $('#missNote').textContent = '';
   refresh();
   syncPause();
 }
 
 function deliver() {
   const [, sender, question, category] = deliveries[next++];
+  const deadline = due + (10 + Math.floor(Math.random() * 51)) * 1000;
   if (next < deliveries.length) due += deliveries[next][0] * 1000;
   const row = $('#mail').content.firstElementChild.cloneNode(true);
-  const mail = {sender, question, row, skill:skills.get(category), progress:0};
+  const mail = {sender, question, row, deadline, skill:skills.get(category), progress:0};
+  showDeadline(mail);
   row.dataset.skill = category;
   row.querySelector('.category span').textContent = category;
   row.querySelector('use').setAttribute('href', '#' + category);
@@ -154,8 +176,11 @@ function deliver() {
   row.querySelector('.avatar').style.setProperty('--y', portraits[sender] / (941 - 72) * 100 + '%');
   row.setAttribute('aria-pressed', 'false');
   row.onclick = () => select(mail);
-  inbox.push(mail);
-  list.append(row);
+  // Absolute deadlines keep the most urgent tasks on top without reordering every tick.
+  const index = inbox.findIndex(other => other.deadline > deadline);
+  list.insertBefore(row, inbox[index]?.row ?? null);
+  inbox.splice(index < 0 ? inbox.length : index, 0, mail);
+  if (index === 0) list.scrollTop = 0;
   refresh();
   animate(row, [{opacity:0, transform:'translateX(40%)'}, {opacity:1, transform:'translateX(0)'}], 370);
   pop($('#count'));
@@ -184,11 +209,13 @@ function showRemaining(mail) {
 async function finish(mail) {
   const row = mail.row;
   mail.done = true;
+  archive.unshift(mail);
   train(mail.skill);
   active = null;
   row.disabled = true;
   row.classList.replace('active', 'done');
-  row.querySelector('.duration').innerHTML = '<svg aria-label="Klaar"><use href="#check"/></svg>';
+  row.classList.remove('urgent');
+  row.querySelector('.times').innerHTML = '<svg aria-label="Klaar"><use href="#check"/></svg>';
   refresh();
   await animate(row, [{transform:'scale(.92)'}, {transform:'scale(1)', offset:.42}, {transform:'scale(1)'}], 500);
   if (!row.isConnected) return;
@@ -213,26 +240,64 @@ async function finish(mail) {
   if (!row.isConnected) return;
   row.remove();
   inbox.splice(inbox.indexOf(mail), 1);
-  archive.unshift(mail);
   refresh();
   pop($('#total'));
   $('#announce').textContent = 'Mail van ' + mail.sender + ' gearchiveerd.';
 }
 
+function showDeadline(mail) {
+  const remaining = Math.ceil((mail.deadline - elapsed) / 1000);
+  if (mail.lastSecond === remaining) return;
+  mail.lastSecond = remaining;
+  mail.row.querySelector('.left').textContent = remaining + ' s';
+  mail.row.classList.toggle('urgent', remaining <= 10);
+}
+
+function miss(mail) {
+  if (active === mail) active = null;
+  mail.row.remove();
+  inbox.splice(inbox.indexOf(mail), 1);
+  missed++;
+  if (missed === missLimit) {
+    active = null;
+    inbox = [];
+    list.replaceChildren();
+    document.querySelectorAll('.flying').forEach(node => node.remove());
+    $('#announce').textContent = 'Game over. Vijf deadlines gemist.';
+  } else {
+    const note = $('#missNote');
+    note.textContent = 'Te laat! ' + mail.sender + ' · ' + mail.skill.name;
+    animate(note, [{opacity:1}, {opacity:1, offset:.8}, {opacity:0}], 1700);
+  }
+  refresh();
+  pop($('#missed'));
+}
+
 function tick(now) {
   const delta = Math.max(0, now - previous);
   previous = now;
+  const from = elapsed;
   elapsed += delta;
-  const minutes = 540 + Math.floor(elapsed / 8000);
-  const time = [Math.floor(minutes / 60) % 24, minutes % 60].map(n => String(n).padStart(2, '0')).join(':');
-  if ($('#clock').textContent !== time) $('#clock').textContent = time;
   while (next < deliveries.length && elapsed >= due) deliver();
+
+  // Credit only work done before the deadline, even if a frame was delayed.
+  // Finishing exactly on time counts. The archive animation costs no work time.
+  const expiring = inbox.filter(mail => !mail.done && mail.deadline <= elapsed);
+  const cutoff = expiring[missLimit - missed - 1]?.deadline ?? elapsed;
   if (active) {
     const duration = seconds(active.skill) * 1000;
-    active.progress = Math.min(1, active.progress + delta / duration);
+    const available = Math.max(0, Math.min(active.deadline, cutoff) - from);
+    active.progress = Math.min(1, active.progress + available / duration);
     active.row.querySelector('.progress').style.transform = 'scaleX(' + active.progress + ')';
-    if (active.progress === 1) finish(active);
+    if (active.progress >= 1 - 1e-10) finish(active);
     else showRemaining(active);
+  }
+  for (const mail of expiring) {
+    if (!mail.done) miss(mail);
+    if (!running) return;
+  }
+  for (const mail of inbox) {
+    if (!mail.done) showDeadline(mail);
   }
   if (running) frame = requestAnimationFrame(tick);
 }
@@ -254,7 +319,7 @@ function showDialog(history) {
   $('#dialogTitle').textContent = history ? 'Archief (' + archive.length + ')' : running ? 'Pauze' : 'Geef ’t door!';
   $('#restart').hidden = history || !running;
   $('#history').textContent = history ? 'Nog geen mails afgehandeld.' :
-    'Tik op een mail om eraan te werken. Het label laat zien welke skill je gebruikt. Elke afgeronde mail maakt je een niveau beter, tot je nog maar één seconde nodig hebt.\n\nJe kunt tussendoor een andere mail kiezen. Je voortgang blijft bewaard.';
+    'Tik op een mail om te beginnen. De wekker telt af tot de deadline. Werk geeft aan hoeveel seconden je nog nodig hebt. Bij vijf missers is het game over.\n\nJe kunt wisselen zonder voortgang te verliezen. De deadlines lopen dan door.\n\nElke drie afgeronde mails in dezelfde categorie verhogen je skill met één niveau, tot niveau 5.';
   if (history && archive.length) {
     $('#history').replaceChildren(...archive.map(mail => {
       const item = document.createElement('div');
