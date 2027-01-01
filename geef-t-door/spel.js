@@ -33,7 +33,67 @@ const deliveries = [
   [2, 'Bram', 'Mail jij de cijfers?', 'Budget', 'Cijfers mailen'],
   [1.8, 'Sam', 'Monteer jij de teaser?', 'Video', 'Teaser monteren'],
   [1.7, 'Noor', 'Schrijf jij de uitnodiging?', 'Tekst', 'Uitnodiging schrijven'],
-  [1.6, 'Liv', 'Plan jij de fotoshoot?', 'Planning', 'Fotoshoot plannen']
+  [1.6, 'Liv', 'Plan jij de fotoshoot?', 'Planning', 'Fotoshoot plannen'],
+
+  [1.6, 'Bram', 'Vergelijk jij de offertes?', 'Budget', 'Offertes vergelijken'],
+  [1.6, 'Liv', 'Ontwerp jij de flyer?', 'Ontwerp', 'Flyer ontwerpen'],
+  [1.6, 'Sam', 'Film jij het interview?', 'Video', 'Interview filmen'],
+  [1.6, 'Noor', 'Schrijf jij het persbericht?', 'Tekst', 'Persbericht schrijven'],
+  [1.6, 'Liv', 'Boek jij de studio?', 'Planning', 'Studio boeken'],
+
+  [1.6, 'Sam', 'Neem jij de intro op?', 'Video', 'Intro opnemen'],
+  [1.6, 'Bram', 'Check jij de drukkosten?', 'Budget', 'Drukkosten checken'],
+  [1.6, 'Noor', 'Maak jij de gastenlijst?', 'Planning', 'Gastenlijst maken'],
+  [1.6, 'Liv', 'Teken jij de iconen?', 'Ontwerp', 'Iconen tekenen'],
+  [1.6, 'Sam', 'Schrijf jij het script?', 'Tekst', 'Script schrijven'],
+
+  [1.6, 'Liv', 'Bewerk jij de portretten?', 'Ontwerp', 'Portretten bewerken'],
+  [1.6, 'Noor', 'Bedenk jij de koppen?', 'Tekst', 'Koppen bedenken'],
+  [1.6, 'Bram', 'Verdeel jij het budget?', 'Budget', 'Budget verdelen'],
+  [1.6, 'Sam', 'Plan jij de opnames?', 'Planning', 'Opnames plannen'],
+  [1.6, 'Liv', 'Maak jij een animatie?', 'Video', 'Animatie maken'],
+
+  [1.6, 'Noor', 'Boek jij de locatie?', 'Planning', 'Locatie boeken'],
+  [1.6, 'Sam', 'Verbeter jij het geluid?', 'Video', 'Geluid verbeteren'],
+  [1.6, 'Liv', 'Maak jij een moodboard?', 'Ontwerp', 'Moodboard maken'],
+  [1.6, 'Bram', 'Tel jij de uitgaven op?', 'Budget', 'Uitgaven optellen'],
+  [1.6, 'Noor', 'Kort jij de webtekst in?', 'Tekst', 'Webtekst inkorten'],
+
+  [1.6, 'Sam', 'Exporteer jij de video?', 'Video', 'Video exporteren'],
+  [1.6, 'Noor', 'Schrijf jij de advertentie?', 'Tekst', 'Advertentie schrijven'],
+  [1.6, 'Liv', 'Kies jij het lettertype?', 'Ontwerp', 'Lettertype kiezen'],
+  [1.6, 'Bram', 'Plan jij de evaluatie?', 'Planning', 'Evaluatie plannen'],
+  [1.6, 'Sam', 'Check jij de studiohuur?', 'Budget', 'Studiohuur checken'],
+
+  [1.6, 'Liv', 'Ontwerp jij het drukwerk?', 'Ontwerp', 'Drukwerk ontwerpen'],
+  [1.6, 'Noor', 'Bel jij de fotograaf?', 'Planning', 'Fotograaf bellen'],
+  [1.6, 'Bram', 'Bereken jij de marge?', 'Budget', 'Marge berekenen'],
+  [1.6, 'Sam', 'Film jij de productdemo?', 'Video', 'Productdemo filmen'],
+  [1.6, 'Noor', 'Redigeer jij de brochure?', 'Tekst', 'Brochure redigeren'],
+
+  [1.6, 'Bram', 'Boek jij de reiskosten?', 'Budget', 'Reiskosten boeken'],
+  [1.6, 'Sam', 'Kies jij de beste shots?', 'Video', 'Shots kiezen'],
+  [1.6, 'Noor', 'Plan jij het webinar?', 'Planning', 'Webinar plannen'],
+  [1.6, 'Liv', 'Maak jij de titeldia?', 'Ontwerp', 'Titeldia maken'],
+  [1.6, 'Bram', 'Vat jij het rapport samen?', 'Tekst', 'Rapport samenvatten'],
+
+  [1.6, 'Sam', 'Maak jij het draaiboek?', 'Planning', 'Draaiboek maken'],
+  [1.6, 'Liv', 'Teken jij de grafiek?', 'Ontwerp', 'Grafiek tekenen'],
+  [1.6, 'Noor', 'Schrijf jij de bedankmail?', 'Tekst', 'Bedankmail schrijven'],
+  [1.6, 'Bram', 'Check jij de btw?', 'Budget', 'Btw checken'],
+  [1.6, 'Sam', 'Voeg jij de aftiteling toe?', 'Video', 'Aftiteling toevoegen'],
+
+  [1.6, 'Noor', 'Bedenk jij een onderwerpregel?', 'Tekst', 'Onderwerpregel maken'],
+  [1.6, 'Liv', 'Plan jij de proefdruk?', 'Planning', 'Proefdruk plannen'],
+  [1.6, 'Sam', 'Monteer jij de aftermovie?', 'Video', 'Aftermovie monteren'],
+  [1.6, 'Bram', 'Controleer jij de declaraties?', 'Budget', 'Declaraties checken'],
+  [1.6, 'Liv', 'Ontwerp jij de omslag?', 'Ontwerp', 'Omslag ontwerpen'],
+
+  [1.6, 'Bram', 'Maak jij de eindafrekening?', 'Budget', 'Eindafrekening maken'],
+  [1.6, 'Noor', 'Werk jij de agenda bij?', 'Planning', 'Agenda bijwerken'],
+  [1.6, 'Liv', 'Maak jij de collage?', 'Ontwerp', 'Collage maken'],
+  [1.6, 'Sam', 'Knip jij de hoogtepunten?', 'Video', 'Hoogtepunten monteren'],
+  [1.6, 'Noor', 'Schrijf jij het slotbericht?', 'Tekst', 'Slotbericht schrijven']
 ];
 
 const list = $('#messages');

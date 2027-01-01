@@ -43,6 +43,7 @@ h1 {
   background:url(art/rust.webp) 0 0/309.63% auto;
   mask-image:linear-gradient(to right,#000 96%,transparent);
 }
+.version {font-size:.54em; color:#ffe6c8; border:1px solid #ffffff66; border-radius:.6em; padding:.15em .48em; white-space:nowrap}
 header>div,#options {
   height:67%; border-left:var(--line) solid #ffe6c8;
   display:flex; align-items:center; justify-content:center; gap:.65em; flex:auto;
