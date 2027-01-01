@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zebra Murdoku – Het verdwenen koekje</title>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=9">
 <script defer src="puzzle.js?v=3"></script>
 <script defer src="motion.js?v=4"></script>
 <script defer src="medals.js?v=8"></script>
-<script defer src="game.js?v=8"></script>
+<script defer src="game.js?v=9"></script>
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -91,11 +91,14 @@
 <div id="activeClue" aria-live="polite"></div>
 <div id="cards"></div>
 <button class="primary" id="verify"><svg><use href="#check"/></svg>Controleer</button>
-<button class="primary" hidden id="share"><svg><use href="#shareIcon"/></svg>Deel je resultaat</button>
+<div id="sharing" hidden>
+<button class="primary" id="share"><svg><use href="#shareIcon"/></svg>Deel je resultaat</button>
+<button class="copyResult" id="copyResult">Kopieer tekst en link</button>
+</div>
 </section>
 </div>
 <p class="hint" id="hint" role="status">Plaats één zebra per rij, kolom en kleurgebied.</p>
-<footer class="version">Zebra Murdoku · versie 8</footer>
+<footer class="version">Zebra Murdoku · versie 9</footer>
 </main>
 <dialog id="popup" aria-labelledby="title">
 <button aria-label="Sluiten" id="close">×</button>

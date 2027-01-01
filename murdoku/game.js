@@ -124,7 +124,7 @@ function render(message){
     ? zebras[selected][1]+' · '+clues[selected][0]
     : solved ? 'Goed gespeurd!' : 'Alle zebra’s staan op het bord!';
   $('counter').textContent = spots.filter(i=>i >= 0).length+' / '+size;
-  $('share').hidden = !solved;
+  $('sharing').hidden = !solved;
   $('verify').hidden = solved;
   if(message) $('hint').textContent = message;
 }
@@ -214,27 +214,45 @@ $('verify').onclick = () => {
       render('Goed gespeurd! '+z[1]+' heeft het koekje opgegeten.');
       popup.close();
       show('Goed gespeurd!',icon(z[0],'badge')+'<p>'+z[1]+' stond bij het koekje!</p>'+awards,'Deel je resultaat',share);
+      const copy = document.createElement('button');
+      copy.className = 'copyResult';
+      copy.textContent = $('copyResult').textContent;
+      copy.onclick = () => { popup.close(); copyResult(); };
+      $('content').append(copy);
     };
     $('content').querySelector('.choices').append(choice);
   });
 };
-async function share(){
-  const url = location.href;
-  if (!medals.result) return;
+function resultText(){
   const {time,played} = medals.result;
-  const text = `🦓 Ik heb Zebra Murdoku (${size}×${size}) in ${time} opgelost!
-Ik heb dit formaat nu ${played} keer gespeeld. Kun jij mijn tijd verbeteren?`;
-  if(navigator.share){
-    try { await navigator.share({title:'Zebra Murdoku',text,url}); return }
+  return `🦓 Ik heb Zebra Murdoku (${size}×${size}) in ${time} opgelost!
+Ik heb dit formaat nu ${played} keer gespeeld. Kun jij mijn tijd verbeteren?
+
+${location.href}`;
+}
+async function share(){
+  if (!medals.result) return;
+  if (navigator.share){
+    // Some iPad share targets discard text when a separate URL is supplied.
+    try { await navigator.share({text:resultText()}); return }
     catch(error){ if(error.name === 'AbortError') return }
   }
+  await copyResult();
+}
+async function copyResult(){
+  if (!medals.result) return;
+  const text = resultText();
   try {
-    await navigator.clipboard.writeText(text+' '+url);
+    await navigator.clipboard.writeText(text);
     render('Je resultaat en de puzzellink zijn gekopieerd!');
   } catch {
-    window.prompt('Kopieer je resultaat en de link',text+' '+url);
+    show('Kopieer je resultaat', '<p>Selecteer de tekst en kies Kopieer.</p><textarea id="message" aria-label="Resultaat en puzzellink" readonly rows="7"></textarea>', 'Sluiten');
+    $('message').value = text;
+    $('message').focus();
+    $('message').select();
   }
 }
+$('copyResult').onclick = copyResult;
 $('share').onclick = share;
 const params = new URLSearchParams(location.search);
 const seed = Number(params.get('p'));
