@@ -199,11 +199,15 @@ dialog .yellow {margin:0 3% 1.4vh; font-size:1.42rem; height:9vh}
   background:var(--tint); border:solid max(1.5px,.1em) var(--ink); border-radius:50%;
   width:2.1em; height:2.1em; padding:.26em; transform:rotate(-7deg); box-shadow:0 .1em var(--ink);
 }
-.skill strong,.seconds {font-weight:800}
-.seconds {font-size:1.08em}
-.rank {width:83%; display:flex; gap:.13em}
-.rank i {flex:auto; border-radius:.15em; height:.5em; background:#e4cec0; box-shadow:inset 0 0 0 1px #390e2826}
-.rank .on {background:var(--accent)}
+.skill strong {font-weight:800}
+.level {
+  display:flex; align-items:baseline; justify-content:center; justify-self:center;
+  font-size:1.55em; font-weight:800; line-height:1; font-variant-numeric:tabular-nums;
+  background:var(--tint); padding:.13em .32em; border-radius:.4em;
+}
+.level span {font-size:.71em}
+.skill.current .level {background:var(--paper)}
+.seconds {font-size:.98em; font-weight:700; color:var(--teal)}
 .sender,.category {display:flex; align-items:center; gap:.46em}
 .category {
   background:var(--tint); border-radius:.55em; gap:.28em; font-weight:800;
@@ -246,14 +250,8 @@ dialog .yellow {margin:0 3% 1.4vh; font-size:1.42rem; height:9vh}
 .lost #subtitle {max-width:90%; white-space:pre-line; line-height:1.45}
 .lost h2 {background:#ab1931}
 .lost #count {display:none}
-.skillInfo {display:flex; gap:.36em; align-items:baseline; font-size:.88em}
-.level {color:#624150; font-weight:700}
-.seconds {font-size:1.13em}
-.rank {gap:.22em}
-.rank i {height:.53em}
 #gain:empty {display:none}
 #missNote:empty {display:none}
-.level::after {content:" ·"}
 
 /* Intro result and intermission */
 #actions {display:flex; gap:1vh}
@@ -314,10 +312,10 @@ dialog .yellow {margin:0 3% 1.4vh; font-size:1.42rem; height:9vh}
 .occupied small {color:#924309}
 #team .avatar,.owner .avatar {width:min(3.2vw,4.75vh); flex:none}
 .avatar.manager {background:url(art/rust.webp) 12% 21%/380% auto}
-.mark {width:84%; display:grid; justify-items:center; justify-self:center; font-weight:800; line-height:1.05; gap:.2em; padding:.24em 0; border-radius:.5em}
-.mark .rank {gap:.08em; width:90%}
-.mark .rank i {height:.32em; background:#e9d8c8}
-.mark .rank i.on {background:var(--accent)}
+.mark {
+  width:90%; padding:.22em 0; font-size:min(1.98vw,3.33vh);
+  background:color-mix(in srgb,var(--tint) 48%, transparent);
+}
 .mark.practising {background:var(--tint); outline:1.5px solid var(--ink)}
 .estimate {display:none}
 .picking #legend {display:flex; justify-content:center; gap:.5em; font-size:1em}
@@ -326,9 +324,7 @@ dialog .yellow {margin:0 3% 1.4vh; font-size:1.42rem; height:9vh}
 .picking .person:enabled:hover {background:#ffebb0}
 .picking .identity {padding-left:.32em}
 .picking .mark {display:none}
-.picking .mark.relevant {display:grid; width:88%; background:var(--tint)}
-.picking .mark.relevant::before {content:attr(data-level); font-size:.92em}
-.picking .mark.relevant b {display:none}
+.picking .mark.relevant {display:flex; width:88%; background:var(--tint)}
 .picking .estimate {display:flex; justify-self:end; align-items:center; justify-content:center;
   gap:.35em; min-width:85%; margin-right:.25em; font-weight:800; background:var(--teal);
   color:white; border-radius:.7em; padding:.4em .15em}

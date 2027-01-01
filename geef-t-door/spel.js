@@ -133,7 +133,6 @@ function dealSkills() {
     tile.dataset.skill = name;
     tile.querySelector('use').setAttribute('href', '#' + name);
     tile.querySelector('strong').textContent = name;
-    tile.querySelector('.rank').setAttribute('aria-label', name);
     $('#levels').append(tile);
     const skill = {name, level, tile, practice:0};
     skills.set(name, skill);
@@ -145,15 +144,26 @@ function seconds(skill) {
   return secondsByLevel[skill.level - 1];
 }
 
+// Keep the exact task count for gameplay and round only the displayed progress.
+function levelText(skill) {
+  return (skill.level + skill.practice / tasksPerLevel).toLocaleString('nl-NL', {maximumFractionDigits:1});
+}
+
+function drawLevel(node, skill) {
+  const value = levelText(skill);
+  const [whole, fraction] = value.split(',');
+  node.textContent = whole;
+  if (fraction) {
+    const decimal = document.createElement('span');
+    decimal.textContent = ',' + fraction;
+    node.append(decimal);
+  }
+  node.title = skill.name + ' · Niveau ' + value + ' · ' + seconds(skill) + ' s';
+  node.setAttribute('aria-label', node.title);
+}
+
 function drawSkill(skill) {
-  const rank = skill.tile.querySelector('.rank');
-  const maxed = skill.level === secondsByLevel.length;
-  const filled = maxed ? tasksPerLevel : skill.practice;
-  rank.setAttribute('aria-valuenow', filled);
-  rank.setAttribute('aria-valuetext', maxed ? 'Hoogste niveau' :
-    'Niveau ' + skill.level + ', ' + filled + ' van ' + tasksPerLevel + ' taken');
-  [...rank.children].forEach((bar, i) => bar.classList.toggle('on', i < filled));
-  skill.tile.querySelector('.level').textContent = 'Niv. ' + skill.level;
+  drawLevel(skill.tile.querySelector('.level'), skill);
   skill.tile.querySelector('.seconds').textContent = seconds(skill) + ' s';
 }
 
@@ -177,27 +187,16 @@ function makeTeam() {
     else avatar.style.setProperty('--y', portraits[person.name] / (941 - 72) * 100 + '%');
     for (const skill of person.skills.values()) {
       const mark = document.createElement('span');
-      mark.className = 'mark';
+      mark.className = 'mark level';
       mark.dataset.skill = skill.name;
-      mark.innerHTML = '<b></b><span class="rank"><i></i><i></i><i></i></span>';
       row.insertBefore(mark, row.querySelector('.estimate'));
       skill.mark = mark;
-      drawMark(skill);
+      drawLevel(skill.mark, skill);
     }
     row.onclick = () => assign(selected, person);
     person.row = row;
     $('#roster').append(row);
   }
-}
-
-function drawMark(skill) {
-  const mark = skill.mark;
-  mark.querySelector('b').textContent = skill.level;
-  mark.dataset.level = 'Niv. ' + skill.level;
-  mark.title = skill.name + ' · Niveau ' + skill.level + ' · ' + seconds(skill) + ' s';
-  mark.setAttribute('aria-label', mark.title);
-  const filled = skill.level === secondsByLevel.length ? tasksPerLevel : skill.practice;
-  mark.querySelectorAll('i').forEach((bar, i) => bar.classList.toggle('on', i < filled));
 }
 
 function teamView() {
@@ -263,11 +262,11 @@ function train(person, skill) {
   }
   if (person === manager) drawSkill(skill);
   const board = phase === 'board';
-  if (board) drawMark(skill);
-  pop(board ? skill.mark : skill.tile.querySelector('svg'));
+  if (board) drawLevel(skill.mark, skill);
+  pop(board ? skill.mark : skill.tile.querySelector('.level'));
   const gain = $(board ? '#teamGain' : '#gain');
   gain.textContent = (board ? person.name + ' · ' : '') + skill.name + (skill.practice ?
-    '  ' + skill.practice + '/' + tasksPerLevel :
+    ' ↑ ' + levelText(skill) :
     ' ↑  ' + before + ' s → ' + seconds(skill) + ' s');
   animate(gain, [
     {opacity:0, transform:'translateY(.5em)'},
@@ -595,13 +594,13 @@ function showDialog(history) {
   $('#dialogTitle').textContent = history ? 'Archief (' + archive.length + ')' : running ? 'Pauze' : 'Geef ’t door!';
   $('#restart').hidden = history || !running;
   $('#history').textContent = history ? 'Nog geen mails afgehandeld.' :
-    'Tik op een mail om te beginnen. De wekker telt af tot de deadline. Werk geeft aan hoeveel seconden je nog nodig hebt. Bij vijf missers is het game over.\n\nTik op een andere mail om te wisselen. Je voortgang blijft bewaard en de deadlines lopen door. Tik weer op de eerste mail om verder te gaan.\n\nElke drie afgeronde mails in dezelfde categorie verhogen je skill met één niveau, tot niveau 5.';
+    'Tik op een mail om te beginnen. De wekker telt af tot de deadline. Werk geeft aan hoeveel seconden je nog nodig hebt. Bij vijf missers is het game over.\n\nTik op een andere mail om te wisselen. Je voortgang blijft bewaard en de deadlines lopen door. Tik weer op de eerste mail om verder te gaan.\n\nHet cijfer achter de komma toont je voortgang. Na drie mails in dezelfde categorie stijg je een heel niveau en werk je sneller, tot niveau 5.';
   const board = phase === 'board';
   $('#exitBoard').hidden = !board;
   $('#back').textContent = board ? 'Terug naar het bord' : 'Terug naar de inbox';
   $('#restart').textContent = board ? 'Bord opnieuw starten' : 'Opnieuw beginnen';
   if (board) {
-    $('#history').textContent = 'Tik op een taak bij Te doen en kies links jezelf of een vrij teamlid. De tijd naast elke naam laat zien hoe lang die persoon nodig heeft. De deadlines lopen door.\n\nIedereen maakt de eigen taak af, ook als de deadline verstrijkt. Bij vijf missers is het game over.\n\nNa drie taken in dezelfde categorie stijgt de skill van degene die ze uitvoert.';
+    $('#history').textContent = 'Tik op een taak bij Te doen en kies links jezelf of een vrij teamlid. De tijd naast elke naam laat zien hoe lang die persoon nodig heeft. De deadlines lopen door.\n\nIedereen maakt de eigen taak af, ook als de deadline verstrijkt. Bij vijf missers is het game over.\n\nHet cijfer achter de komma toont je voortgang. Na drie taken in dezelfde categorie stijg je een heel niveau en werk je sneller.';
   }
   if (history && archive.length) {
     $('#history').replaceChildren(...archive.map(mail => {

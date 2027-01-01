@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#390e28">
   <title>Geef ’t door! — De kunst van het delegeren</title>
   <link rel="preload" href="art/baloo-2.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="spel.css?v=5.3">
-  <script defer src="spel.js?v=5.3"></script>
+  <link rel="stylesheet" href="spel.css?v=5.4">
+  <script defer src="spel.js?v=5.4"></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -56,7 +56,7 @@
   <main>
     <header>
       <h1>Geef ’t door!</h1>
-      <small class="version">v5.3</small>
+      <small class="version">v5.4</small>
       <div class="misses">Gemist <span id="missed" role="status">0 / 5</span></div>
       <div class="stress">Stress <span id="meter" role="meter" aria-label="Stress" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1"><i></i><i></i><i></i><i></i><i></i></span></div>
       <button id="options" aria-label="Spelmenu" title="Spelmenu">
@@ -160,8 +160,8 @@
     <div class="skill">
       <svg aria-hidden="true"><use/></svg>
       <strong></strong>
-      <span class="rank" role="meter" aria-valuemin="0" aria-valuemax="3"><i></i><i></i><i></i></span>
-      <span class="skillInfo"><span class="level"></span><span class="seconds"></span></span>
+      <span class="level"></span>
+      <span class="seconds"></span>
     </div>
   </template>
   <template id="person">
