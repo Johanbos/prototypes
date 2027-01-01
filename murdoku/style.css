@@ -178,3 +178,6 @@ legend{margin:auto;padding-bottom:13px}
   .sizes{gap:5px}
   .sizes span{font-size:clamp(14px,4.2vw,18px);height:44px;border-radius:10px}
 }
+
+.tile:is([data-prop=tree],[data-prop=flowers],[data-prop=cactus],[data-prop=tent],[data-prop=umbrella]) svg{transform-origin:50% 88%}
+.bottom{transform-origin:bottom center}

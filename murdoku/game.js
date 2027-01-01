@@ -114,6 +114,7 @@ function render(message){
 }
 function place(i){
   if(solved) return;
+  idleMotion.reset();
   const n = spots.indexOf(i);
   if(n !== -1){
     selected = n;
@@ -136,6 +137,7 @@ function show(title,html,action,callback = () => {}){
     $('content').append(button);
   }
   popup.showModal();
+  idleMotion.reset();
 }
 $('close').onclick = () => popup.close();
 $('rules').onclick = () => show('Spelregels',`
