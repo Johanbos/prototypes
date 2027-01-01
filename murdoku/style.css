@@ -181,3 +181,5 @@ legend{margin:auto;padding-bottom:13px}
 
 .tile:is([data-prop=tree],[data-prop=flowers],[data-prop=cactus],[data-prop=tent],[data-prop=umbrella]) svg{transform-origin:50% 88%}
 .bottom{transform-origin:bottom center}
+
+.version{text-align:center;margin-top:12px;font-size:13px;color:#756d63}
