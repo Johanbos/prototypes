@@ -1,7 +1,7 @@
 'use strict';
 
 const $ = selector => document.querySelector(selector);
-const secondsByLevel = [10, 7, 5, 3, 1];
+const secondsByLevel = [20, 14, 10, 6, 2];
 const categories = ['Video', 'Tekst', 'Budget', 'Planning', 'Ontwerp'];
 const tasksPerLevel = 3;
 const missLimit = 5;
@@ -306,6 +306,7 @@ function refresh() {
     $('#todoCount').textContent = $('#todo').childElementCount;
     $('#doingCount').textContent = $('#doing').childElementCount;
     $('#doneCount').textContent = archive.length;
+    $('#startBoard').hidden = running || finished;
     $('#result').hidden = !finished;
     $('#team').hidden = finished;
     if (finished) {
@@ -376,7 +377,8 @@ function queueTask(mail) {
 
 function deliver() {
   const [, sender, question, category, title] = deliveries[next++];
-  const deadline = due + (10 + Math.floor(Math.random() * 51)) * 1000;
+  const deadlineSeconds = 2 * (10 + Math.floor(Math.random() * 51));
+  const deadline = due + deadlineSeconds * 1000;
   if (next < deliveries.length) due += deliveries[next][0] * 1000;
   const row = $('#mail').content.firstElementChild.cloneNode(true);
   const mail = {sender, question, title, category, row, deadline, progress:0};
@@ -624,7 +626,14 @@ $('#start').onclick = () => {
   $('#toBoard').focus();
 };
 $('#retryIntro').onclick = () => reset(true);
-$('#toBoard').onclick = $('#again').onclick = () => reset(true, 'board');
+$('#toBoard').onclick = $('#again').onclick = () => reset(false, 'board');
+$('#startBoard').onclick = () => {
+  // Start the clock without re-rolling the team shown on the board.
+  if (phase !== 'board' || running || next) return;
+  running = true;
+  refresh();
+  syncPause();
+};
 $('#backIntro').onclick = () => reset(false);
 $('#exitBoard').onclick = () => { dialog.close(); reset(false); };
 $('#options').onclick = () => showDialog(false);
@@ -632,7 +641,7 @@ $('#archive').onclick = () => showDialog(true);
 $('#back').onclick = () => dialog.close();
 $('#restart').onclick = () => {
   dialog.close();
-  reset(phase === 'board', phase);
+  reset(false, phase);
 };
 dialog.onclose = syncPause;
 portrait.addEventListener('change', syncPause);
