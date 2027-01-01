@@ -183,3 +183,54 @@ legend{margin:auto;padding-bottom:13px}
 .bottom{transform-origin:bottom center}
 
 .version{text-align:center;margin-top:12px;font-size:13px;color:#756d63}
+
+/* Timer and medal cabinet */
+.scorebar,.timing,#goal,.collection td span{display:flex;align-items:center}
+.scorebar{justify-content:space-between}
+.timing,#goal,#achievements{gap:6px}
+.timing,.collection,.result{font-variant-numeric:tabular-nums}
+.timing{font-size:20px}
+.timing>svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round}
+#goal{margin-left:7px;border-left:2px solid #d5cdbd;padding-left:13px;font-size:16px}
+#achievements{font-size:16px;min-height:39px;padding:3px 14px;border-radius:20px;background:#fff0af}
+svg.medal{width:24px;height:28px;stroke:none;flex:none}
+.level-0{--metal:#e4e1db;--ribbon:#cfcac0;opacity:.38}
+.level-1{--metal:#e8a06a;--ribbon:#71cdac}
+.level-2{--metal:#c7d5e5;--ribbon:#78bbff}
+#popup:has(.collection){padding:23px;width:min(94%,470px)}
+.collection{font-size:16px}
+.collection table{border-collapse:separate;border-spacing:0;border:2px solid;border-radius:15px;overflow:hidden;width:100%;background:white}
+.collection th,.collection td{padding:5px 3px}
+.collection thead{background:#242225;color:white}
+.collection tr+tr>*{border-top:1px solid #ede7db}
+.collection td span{justify-content:center;gap:7px}
+.collection .current{background:#fff0af}
+.collection h3{margin:17px 0 8px;font:700 21px Fredoka,sans-serif}
+.collection p{font-size:15px;margin:12px 0 6px}
+.collection .total{margin:-6px 0 12px;font-size:18px}
+.collection small{color:#655f56}
+.collection .limits .medal{width:18px;height:21px;vertical-align:middle;margin-right:4px}
+.limits th,.limits td{padding:3px}
+.collection+.primary{margin-top:16px}
+.result{display:flex;gap:12px;margin:0 0 20px}
+.result div{flex:1;background:white;border:2px solid;border-radius:15px;padding:10px 4px;font-size:15px}
+.result .medal{width:43px;height:50px}
+.result strong{font-size:22px}
+.record{margin:-6px 0 14px}
+@media(max-width:840px){
+  .timing{font-size:18px}
+  #goal{font-size:14px;padding-left:8px;margin-left:2px}
+  #achievements{padding:2px 10px;font-size:14px;min-height:35px}
+  .scorebar svg{width:20px;height:24px}
+}
+@media(max-width:480px){
+  #popup:has(.collection){padding:16px 12px}
+  .collection{font-size:14px}
+  .collection th,.collection td{padding:3px 1px}
+  .collection h3{font-size:19px;margin-top:12px}
+  .collection .limits .medal{display:block;margin:auto}
+  .collection p{font-size:14px}
+  .collection .total{font-size:16px}
+  .collection+.primary{margin-top:10px}
+  #popup:has(.collection) h2{font-size:25px}
+}

@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zebra Murdoku – Het verdwenen koekje</title>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 <script defer src="puzzle.js?v=3"></script>
 <script defer src="motion.js?v=4"></script>
-<script defer src="game.js?v=4"></script>
+<script defer src="medals.js?v=6"></script>
+<script defer src="game.js?v=6"></script>
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -33,6 +34,14 @@
 <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 5 2q-2 1-2 3m0 3h.01"/></symbol>
 <symbol id="glass" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="M16 16l5.5 5.5"/></symbol>
 <symbol id="shareIcon" viewBox="0 0 24 24"><path d="M8 8l4 -4 4 4m-4 -4v11M5 11H3v10h18V11h-2"/></symbol>
+<symbol id="medal" viewBox="0 0 36 42">
+ <g stroke="#252127" stroke-width="2.1" stroke-linejoin="round">
+ <path fill="var(--ribbon,#ff796b)" d="M4 2H14L18 10L22 2H32L22 19H14Z"/>
+ <circle cx="18" cy="25" r="14" fill="var(--metal,#ffce38)"/>
+ <path fill="#fff9df" stroke-width="1.6" d="M18 15L21 21L28 22L23 27L24 34L18 30L12 34L13 27L8 22L15 21Z"/>
+ </g>
+</symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8.5"/><path d="M12 5V2m-3 0h6M12 10v4l3 2M19 7l2 -2"/></symbol>
 </defs>
 </svg>
 <div class="scenery" aria-hidden="true">
@@ -47,6 +56,14 @@
 </header>
 <div class="layout">
 <section class="field" aria-label="Speelveld">
+<div class="scorebar">
+  <div class="timing">
+    <svg aria-hidden="true"><use href="#clock"/></svg>
+    <span role="timer" aria-label="Speeltijd" id="elapsed">0:00</span>
+    <span id="goal"></span>
+  </div>
+  <button id="achievements" aria-haspopup="dialog"><svg class="medal" aria-hidden="true"><use href="#medal"/></svg>Medailles</button>
+</div>
 <div id="board"></div>
 <div class="tools">
 <button id="rules"><svg><use href="#help"/></svg>Spelregels</button>
@@ -63,7 +80,7 @@
 </section>
 </div>
 <p class="hint" id="hint" role="status">Plaats één zebra per rij, kolom en kleurgebied.</p>
-<footer class="version">Zebra Murdoku · versie 5</footer>
+<footer class="version">Zebra Murdoku · versie 6</footer>
 </main>
 <dialog id="popup" aria-labelledby="title">
 <button aria-label="Sluiten" id="close">×</button>

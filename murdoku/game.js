@@ -57,6 +57,7 @@ function makeCard(z,n){
 function start(puzzle){
   ({areas, props, cookie, clues} = puzzle);
   size = clues.length;
+  medals.reset(size);
   zebras = herd.slice(0,size);
   document.body.dataset.size = size;
   document.body.classList.toggle('large',size > 4);
@@ -115,6 +116,7 @@ function render(message){
 function place(i){
   if(solved) return;
   idleMotion.reset();
+  medals.begin();
   const n = spots.indexOf(i);
   if(n !== -1){
     selected = n;
@@ -140,12 +142,14 @@ function show(title,html,action,callback = () => {}){
   idleMotion.reset();
 }
 $('close').onclick = () => popup.close();
+$('achievements').onclick = () => show('Mijn medailles',medals.overview(),'Verder spelen');
 $('rules').onclick = () => show('Spelregels',`
   <ol>
   <li>Kies een zebra. Lees de aanwijzing en tik op een leeg vakje. Tik op een geplaatste zebra om die weg te halen.</li>
   <li>Zet in elke rij (↔), kolom (↕) en elk kleurgebied precies één zebra.</li>
   <li>Links en rechts zijn in dezelfde rij. Boven en onder zijn in dezelfde kolom. Zonder getal mag er ruimte tussen zitten.</li>
   <li>Tik op Controleer. De zebra in het kleurgebied van het koekje heeft ervan gesnoept!</li>
+  <li>Vanaf de eerste zet loopt de klok. Bij Medailles zie je hoe snel je moet zijn voor brons, zilver of goud.</li>
   </ol>`,'Begrepen!');
 $('newGame').onclick = () => {
   const options = sizes.map(n =>
@@ -165,7 +169,7 @@ $('newGame').onclick = () => {
   cancel.focus();
 };
 $('resetGame').onclick = () => {
-  if(spots.every(i => i === -1)){ selected = 0; return render('Plaats één zebra per rij, kolom en kleurgebied.'); }
+  if(spots.every(i => i === -1)){ medals.reset(size); selected = 0; return render('Plaats één zebra per rij, kolom en kleurgebied.'); }
   show('Opnieuw beginnen?', '<p>Alle zebra’s gaan van het bord. De puzzel blijft hetzelfde.</p>', 'Ja, opnieuw',
     () => start({areas, props, cookie, clues}));
 };
@@ -189,11 +193,12 @@ $('verify').onclick = () => {
         $('answer').textContent = 'Kijk nog eens naar de kleur van het vakje met het koekje.';
         return;
       }
+      const awards = medals.finish();
       solved = true;
       selected = -1;
       render('Goed gespeurd! '+z[1]+' heeft het koekje opgegeten.');
       popup.close();
-      show('Goed gespeurd!',icon(z[0],'badge')+'<p>'+z[1]+' stond bij het koekje. Je hebt het mysterie opgelost!</p>','Deel je resultaat',share);
+      show('Goed gespeurd!',icon(z[0],'badge')+'<p>'+z[1]+' stond bij het koekje!</p>'+awards,'Deel je resultaat',share);
     };
     $('content').querySelector('.choices').append(choice);
   });
