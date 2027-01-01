@@ -14,18 +14,25 @@ const deliveries = [
   [5.2, 'Bram', 'Check jij het budget?', 'Budget'],
   [4.6, 'Liv', 'Maak jij de briefing?', 'Planning'],
   [4.2, 'Sam', 'Kies jij het logo?', 'Ontwerp'],
+  [4.1, 'Bram', 'Check jij de factuur?', 'Budget'],
   [4, 'Liv', 'Selecteer jij de foto’s?', 'Ontwerp'],
   [3.8, 'Bram', 'Bel jij de drukker?', 'Planning'],
+  [3.7, 'Sam', 'Knip jij de bloopers eruit?', 'Video'],
   [3.6, 'Noor', 'Lees jij de blog na?', 'Tekst'],
   [3.4, 'Sam', 'Kun jij de video inkorten?', 'Video'],
+  [3.3, 'Noor', 'Bedenk jij een slogan?', 'Tekst'],
   [3.2, 'Liv', 'Pas jij de banner aan?', 'Ontwerp'],
   [3, 'Noor', 'Plan jij de posts in?', 'Planning'],
+  [2.9, 'Liv', 'Maak jij de poster?', 'Ontwerp'],
   [2.8, 'Bram', 'Keur jij de offerte goed?', 'Budget'],
   [2.6, 'Liv', 'Kies jij de kleuren?', 'Ontwerp'],
+  [2.5, 'Noor', 'Plan jij de lancering?', 'Planning'],
   [2.4, 'Sam', 'Ondertitel jij de reel?', 'Video'],
   [2.2, 'Noor', 'Schrijf jij het bijschrift?', 'Tekst'],
+  [2.1, 'Sam', 'Bereken jij de kosten?', 'Budget'],
   [2, 'Bram', 'Mail jij de cijfers?', 'Budget'],
   [1.8, 'Sam', 'Monteer jij de teaser?', 'Video'],
+  [1.7, 'Noor', 'Schrijf jij de uitnodiging?', 'Tekst'],
   [1.6, 'Liv', 'Plan jij de fotoshoot?', 'Planning']
 ];
 
@@ -176,11 +183,8 @@ function deliver() {
   row.querySelector('.avatar').style.setProperty('--y', portraits[sender] / (941 - 72) * 100 + '%');
   row.setAttribute('aria-pressed', 'false');
   row.onclick = () => select(mail);
-  // Absolute deadlines keep the most urgent tasks on top without reordering every tick.
-  const index = inbox.findIndex(other => other.deadline > deadline);
-  list.insertBefore(row, inbox[index]?.row ?? null);
-  inbox.splice(index < 0 ? inbox.length : index, 0, mail);
-  if (index === 0) list.scrollTop = 0;
+  inbox.push(mail);
+  list.append(row);
   refresh();
   animate(row, [{opacity:0, transform:'translateX(40%)'}, {opacity:1, transform:'translateX(0)'}], 370);
   pop($('#count'));
@@ -282,7 +286,9 @@ function tick(now) {
 
   // Credit only work done before the deadline, even if a frame was delayed.
   // Finishing exactly on time counts. The archive animation costs no work time.
-  const expiring = inbox.filter(mail => !mail.done && mail.deadline <= elapsed);
+  // Process simultaneous expirations in time order without changing the inbox.
+  const expiring = inbox.filter(mail => !mail.done && mail.deadline <= elapsed)
+    .sort((a, b) => a.deadline - b.deadline);
   const cutoff = expiring[missLimit - missed - 1]?.deadline ?? elapsed;
   if (active) {
     const duration = seconds(active.skill) * 1000;
