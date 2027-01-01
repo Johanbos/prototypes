@@ -7,33 +7,33 @@ const tasksPerLevel = 3;
 const missLimit = 5;
 const skills = new Map();
 const portraits = {Sam: 232, Noor: 324, Bram: 417, Liv: 513};
-// Seconds since the previous delivery, sender, task, skill.
+// Seconds since the previous delivery, sender, question, skill, card title.
 const deliveries = [
-  [1.2, 'Sam', 'Kun jij de reel monteren?', 'Video'],
-  [5.8, 'Noor', 'Schrijf jij de nieuwsbrief?', 'Tekst'],
-  [5.2, 'Bram', 'Check jij het budget?', 'Budget'],
-  [4.6, 'Liv', 'Maak jij de briefing?', 'Planning'],
-  [4.2, 'Sam', 'Kies jij het logo?', 'Ontwerp'],
-  [4.1, 'Bram', 'Check jij de factuur?', 'Budget'],
-  [4, 'Liv', 'Selecteer jij de foto’s?', 'Ontwerp'],
-  [3.8, 'Bram', 'Bel jij de drukker?', 'Planning'],
-  [3.7, 'Sam', 'Knip jij de bloopers eruit?', 'Video'],
-  [3.6, 'Noor', 'Lees jij de blog na?', 'Tekst'],
-  [3.4, 'Sam', 'Kun jij de video inkorten?', 'Video'],
-  [3.3, 'Noor', 'Bedenk jij een slogan?', 'Tekst'],
-  [3.2, 'Liv', 'Pas jij de banner aan?', 'Ontwerp'],
-  [3, 'Noor', 'Plan jij de posts in?', 'Planning'],
-  [2.9, 'Liv', 'Maak jij de poster?', 'Ontwerp'],
-  [2.8, 'Bram', 'Keur jij de offerte goed?', 'Budget'],
-  [2.6, 'Liv', 'Kies jij de kleuren?', 'Ontwerp'],
-  [2.5, 'Noor', 'Plan jij de lancering?', 'Planning'],
-  [2.4, 'Sam', 'Ondertitel jij de reel?', 'Video'],
-  [2.2, 'Noor', 'Schrijf jij het bijschrift?', 'Tekst'],
-  [2.1, 'Sam', 'Bereken jij de kosten?', 'Budget'],
-  [2, 'Bram', 'Mail jij de cijfers?', 'Budget'],
-  [1.8, 'Sam', 'Monteer jij de teaser?', 'Video'],
-  [1.7, 'Noor', 'Schrijf jij de uitnodiging?', 'Tekst'],
-  [1.6, 'Liv', 'Plan jij de fotoshoot?', 'Planning']
+  [1.2, 'Sam', 'Kun jij de reel monteren?', 'Video', 'Reel monteren'],
+  [5.8, 'Noor', 'Schrijf jij de nieuwsbrief?', 'Tekst', 'Nieuwsbrief schrijven'],
+  [5.2, 'Bram', 'Check jij het budget?', 'Budget', 'Budget checken'],
+  [4.6, 'Liv', 'Maak jij de briefing?', 'Planning', 'Briefing maken'],
+  [4.2, 'Sam', 'Kies jij het logo?', 'Ontwerp', 'Logo kiezen'],
+  [4.1, 'Bram', 'Check jij de factuur?', 'Budget', 'Factuur checken'],
+  [4, 'Liv', 'Selecteer jij de foto’s?', 'Ontwerp', 'Foto’s selecteren'],
+  [3.8, 'Bram', 'Bel jij de drukker?', 'Planning', 'Drukker bellen'],
+  [3.7, 'Sam', 'Knip jij de bloopers eruit?', 'Video', 'Bloopers knippen'],
+  [3.6, 'Noor', 'Lees jij de blog na?', 'Tekst', 'Blog nalezen'],
+  [3.4, 'Sam', 'Kun jij de video inkorten?', 'Video', 'Video inkorten'],
+  [3.3, 'Noor', 'Bedenk jij een slogan?', 'Tekst', 'Slogan bedenken'],
+  [3.2, 'Liv', 'Pas jij de banner aan?', 'Ontwerp', 'Banner aanpassen'],
+  [3, 'Noor', 'Plan jij de posts in?', 'Planning', 'Posts inplannen'],
+  [2.9, 'Liv', 'Maak jij de poster?', 'Ontwerp', 'Poster maken'],
+  [2.8, 'Bram', 'Keur jij de offerte goed?', 'Budget', 'Offerte goedkeuren'],
+  [2.6, 'Liv', 'Kies jij de kleuren?', 'Ontwerp', 'Kleuren kiezen'],
+  [2.5, 'Noor', 'Plan jij de lancering?', 'Planning', 'Lancering plannen'],
+  [2.4, 'Sam', 'Ondertitel jij de reel?', 'Video', 'Reel ondertitelen'],
+  [2.2, 'Noor', 'Schrijf jij het bijschrift?', 'Tekst', 'Bijschrift schrijven'],
+  [2.1, 'Sam', 'Bereken jij de kosten?', 'Budget', 'Kosten berekenen'],
+  [2, 'Bram', 'Mail jij de cijfers?', 'Budget', 'Cijfers mailen'],
+  [1.8, 'Sam', 'Monteer jij de teaser?', 'Video', 'Teaser monteren'],
+  [1.7, 'Noor', 'Schrijf jij de uitnodiging?', 'Tekst', 'Uitnodiging schrijven'],
+  [1.6, 'Liv', 'Plan jij de fotoshoot?', 'Planning', 'Fotoshoot plannen']
 ];
 
 const list = $('#messages');
@@ -42,6 +42,9 @@ const portrait = matchMedia('(orientation: portrait)');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let elapsed, next, due, missed, active, inbox, archive, running, previous;
 let frame;
+let phase = 'intro';
+let startingSkills;
+const lanes = [$('#todo'), $('#doing'), $('#done')];
 const effects = new Set();
 
 function animate(node, keyframes, duration) {
@@ -140,11 +143,24 @@ function refresh() {
   // A completed row may still be flying to the archive.
   const finished = lost || (next === deliveries.length && inbox.length === 0);
   if (finished) running = false;
+  if (phase === 'board') {
+    $('#todoCount').textContent = $('#todo').childElementCount;
+    $('#doingCount').textContent = active ? 1 : 0;
+    $('#doneCount').textContent = archive.length;
+    $('#result').hidden = !finished;
+    $('#team').hidden = finished;
+    if (finished) {
+      $('#boardResult').textContent = lost ? 'Game over' : missed ? 'Dag voorbij!' : 'Alles klaar!';
+      $('#boardScore').textContent = archive.length + ' klaar · ' + missed + ' gemist';
+    }
+    return;
+  }
+  $('#retryIntro').hidden = !finished;
   list.hidden = lost || inbox.length === 0;
   $('#empty').hidden = !list.hidden;
   $('#start').hidden = running;
   $('#archive').hidden = !running && !finished;
-  $('#start').firstChild.textContent = finished ? 'Nog een keer ' : 'Start de dag ';
+  $('#start').firstChild.textContent = finished ? 'Verder ' : 'Start de dag ';
   $('#headline').textContent = lost ? 'Game over' : finished ?
     (missed ? 'Dag voorbij!' : 'Alles afgehandeld!') : 'Geen nieuwe mail';
   $('#subtitle').textContent = lost ? 'Je hebt vijf deadlines gemist.\nOp tijd afgerond: ' + archive.length :
@@ -152,9 +168,30 @@ function refresh() {
     running ? 'Tik op een mail om te beginnen.' : 'Bij vijf gemiste deadlines is het game over.';
 }
 
-function reset(start) {
+function setPhase(name) {
+  phase = name;
+  $('main').className = name === 'board' ? 'kanban' : name === 'lesson' ? 'teaching' : '';
+  $('#lesson').hidden = name !== 'lesson';
+  $('#board').hidden = name !== 'board';
+  $('#team').hidden = name !== 'board';
+  $('#result').hidden = true;
+}
+
+function reset(start, stage = 'intro') {
   cancelAnimationFrame(frame);
-  if (!start || missed || archive?.length) dealSkills();
+  setPhase(stage);
+  for (const lane of lanes) lane.replaceChildren();
+  document.querySelectorAll('.flying').forEach(node => node.remove());
+  $('#gain').textContent = '';
+  if (phase === 'board') {
+    for (const saved of startingSkills) {
+      const skill = skills.get(saved.name);
+      Object.assign(skill, saved);
+      drawSkill(skill);
+    }
+  } else if (!start || missed || archive?.length) {
+    dealSkills();
+  }
   elapsed = next = missed = 0;
   due = deliveries[0][0] * 1000;
   active = null;
@@ -167,8 +204,15 @@ function reset(start) {
   syncPause();
 }
 
+function queueTask(mail) {
+  const todo = $('#todo');
+  const before = [...todo.children].find(row => Number(row.dataset.deadline) > mail.deadline);
+  todo.insertBefore(mail.row, before ?? null);
+  if (todo.firstChild === mail.row) todo.scrollTop = 0;
+}
+
 function deliver() {
-  const [, sender, question, category] = deliveries[next++];
+  const [, sender, question, category, title] = deliveries[next++];
   const deadline = due + (10 + Math.floor(Math.random() * 51)) * 1000;
   if (next < deliveries.length) due += deliveries[next][0] * 1000;
   const row = $('#mail').content.firstElementChild.cloneNode(true);
@@ -179,16 +223,18 @@ function deliver() {
   row.querySelector('use').setAttribute('href', '#' + category);
   showRemaining(mail);
   row.querySelector('b').textContent = sender;
-  row.querySelector('.question').textContent = question;
+  row.querySelector('.question').textContent = phase === 'board' ? title : question;
+  row.dataset.deadline = deadline;
   row.querySelector('.avatar').style.setProperty('--y', portraits[sender] / (941 - 72) * 100 + '%');
   row.setAttribute('aria-pressed', 'false');
   row.onclick = () => select(mail);
   inbox.push(mail);
-  list.append(row);
+  if (phase === 'board') queueTask(mail);
+  else list.append(row);
   refresh();
   animate(row, [{opacity:0, transform:'translateX(40%)'}, {opacity:1, transform:'translateX(0)'}], 370);
-  pop($('#count'));
-  $('#announce').textContent = 'Nieuwe mail van ' + sender + '. ' + question;
+  pop(phase === 'board' ? $('#todoCount') : $('#count'));
+  $('#announce').textContent = phase === 'board' ? 'Nieuwe taak. ' + title : 'Nieuwe mail van ' + sender + '. ' + question;
 }
 
 function select(mail) {
@@ -196,8 +242,10 @@ function select(mail) {
   if (active) {
     active.row.classList.remove('active');
     active.row.setAttribute('aria-pressed', 'false');
+    if (phase === 'board') queueTask(active);
   }
   active = mail;
+  if (phase === 'board') $('#doing').append(mail.row);
   mail.row.classList.add('started', 'active');
   mail.row.setAttribute('aria-pressed', 'true');
   animate(mail.row, [{transform:'scale(.94)'}, {transform:'scale(.99) rotate(-1deg)'}, {transform:'none'}], 270);
@@ -220,6 +268,16 @@ async function finish(mail) {
   row.classList.replace('active', 'done');
   row.classList.remove('urgent');
   row.querySelector('.times').innerHTML = '<svg aria-label="Klaar"><use href="#check"/></svg>';
+  if (phase === 'board') {
+    inbox.splice(inbox.indexOf(mail), 1);
+    $('#done').prepend(row);
+    $('#done').scrollTop = 0;
+    refresh();
+    animate(row, [{transform:'translateX(-20%)', opacity:.4}, {transform:'none', opacity:1}], 340);
+    pop($('#doneCount'));
+    $('#announce').textContent = mail.row.querySelector('.question').textContent + ' afgerond.';
+    return;
+  }
   refresh();
   await animate(row, [{transform:'scale(.92)'}, {transform:'scale(1)', offset:.42}, {transform:'scale(1)'}], 500);
   if (!row.isConnected) return;
@@ -266,6 +324,8 @@ function miss(mail) {
     active = null;
     inbox = [];
     list.replaceChildren();
+    $('#todo').replaceChildren();
+    $('#doing').replaceChildren();
     document.querySelectorAll('.flying').forEach(node => node.remove());
     $('#announce').textContent = 'Game over. Vijf deadlines gemist.';
   } else {
@@ -326,6 +386,13 @@ function showDialog(history) {
   $('#restart').hidden = history || !running;
   $('#history').textContent = history ? 'Nog geen mails afgehandeld.' :
     'Tik op een mail om te beginnen. De wekker telt af tot de deadline. Werk geeft aan hoeveel seconden je nog nodig hebt. Bij vijf missers is het game over.\n\nJe kunt wisselen zonder voortgang te verliezen. De deadlines lopen dan door.\n\nElke drie afgeronde mails in dezelfde categorie verhogen je skill met één niveau, tot niveau 5.';
+  const board = phase === 'board';
+  $('#exitBoard').hidden = !board;
+  $('#back').textContent = board ? 'Terug naar het bord' : 'Terug naar de inbox';
+  $('#restart').textContent = board ? 'Bord opnieuw starten' : 'Opnieuw beginnen';
+  if (board) {
+    $('#history').textContent = 'De taak met de kortste deadline staat bovenaan bij Te doen. Tik op een kaart om de taak zelf op te pakken.\n\nWissel je van taak? De vorige gaat terug naar Te doen en houdt haar voortgang. De deadlines lopen door. Bij vijf missers is het game over.';
+  }
   if (history && archive.length) {
     $('#history').replaceChildren(...archive.map(mail => {
       const item = document.createElement('div');
@@ -340,11 +407,32 @@ function showDialog(history) {
   syncPause();
 }
 
-$('#start').onclick = () => reset(true);
+for (const [name, y] of Object.entries(portraits)) {
+  const member = document.createElement('span');
+  const avatar = document.createElement('i');
+  avatar.className = 'avatar';
+  avatar.style.setProperty('--y', y / (941 - 72) * 100 + '%');
+  member.append(avatar, name);
+  $('#team').append(member);
+}
+
+$('#start').onclick = () => {
+  if (!next) return reset(true);
+  startingSkills = [...skills.values()].map(({name, level, practice}) => ({name, level, practice}));
+  setPhase('lesson');
+  $('#toBoard').focus();
+};
+$('#retryIntro').onclick = () => reset(true);
+$('#toBoard').onclick = $('#again').onclick = () => reset(true, 'board');
+$('#backIntro').onclick = () => reset(false);
+$('#exitBoard').onclick = () => { dialog.close(); reset(false); };
 $('#options').onclick = () => showDialog(false);
 $('#archive').onclick = () => showDialog(true);
 $('#back').onclick = () => dialog.close();
-$('#restart').onclick = () => { dialog.close(); reset(false); };
+$('#restart').onclick = () => {
+  dialog.close();
+  reset(phase === 'board', phase);
+};
 dialog.onclose = syncPause;
 portrait.addEventListener('change', syncPause);
 document.addEventListener('visibilitychange', syncPause);

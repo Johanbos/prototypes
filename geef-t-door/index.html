@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#390e28">
-  <title>Geef ’t door! — Deadlines</title>
+  <title>Geef ’t door! — De kunst van het delegeren</title>
   <link rel="preload" href="art/baloo-2.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="spel.css?v=3">
-  <script defer src="spel.js?v=3.2"></script>
+  <link rel="stylesheet" href="spel.css?v=4">
+  <script defer src="spel.js?v=4"></script>
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -19,6 +19,9 @@
     </symbol>
     <symbol id="arrow" viewBox="0 0 28 24">
       <path d="M3 12h21m-9-9 9 9-9 9" stroke-width="4"/>
+    </symbol>
+    <symbol id="campaign" viewBox="0 0 32 32">
+      <path d="M5 13h7l15-8v22l-15-7H5a3 3 0 0 1-3-3v-1a3 3 0 0 1 3-3zM12 13v7m-6 0 3 8h5l-3-8"/>
     </symbol>
     <symbol id="alarm" viewBox="0 0 24 24">
       <circle cx="12" cy="13" r="8.5"/><path d="M12 8v5l3 2M2 5l3-3m14 0 3 3M5 22l1-2m13 2-1-2"/>
@@ -87,7 +90,49 @@
       </div>
       <div id="messages" hidden></div>
       <button id="start" class="yellow">Start de dag <svg aria-hidden="true"><use href="#arrow"/></svg></button>
-      <button id="archive" hidden><svg aria-hidden="true"><use href="#box"/></svg>Archief <span id="total">0</span></button>
+      <div id="actions">
+        <button id="archive" hidden><svg aria-hidden="true"><use href="#box"/></svg>Archief <span id="total">0</span></button>
+        <button id="retryIntro" hidden>Intro opnieuw</button>
+      </div>
+    </section>
+    <section id="lesson" hidden aria-labelledby="lessonTitle">
+      <img src="art/delegeren.webp" alt="De manager geeft Sam met een glimlach de filmklapper.">
+      <div class="panel">
+        <h2 id="lessonTitle">De kunst van het delegeren</h2>
+        <div class="story">
+          <p>“Die reel maak ik zelf wel even.” Herkenbaar? Sam wil juist graag leren monteren.</p>
+          <p><strong>Laat Sam de reel monteren.</strong> Spreek af wat de kijker moet onthouden en wanneer jullie samen de eerste versie bekijken.</p>
+          <p>Terwijl Sam oefent, schrijf jij de nieuwsbrief. Zo krijgen jullie samen meer gedaan en kan Sam de volgende reel zelfstandig maken.</p>
+        </div>
+        <button class="yellow" id="toBoard">Naar het bord <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
+    </section>
+    <section id="team" class="panel" aria-label="Mijn team" hidden></section>
+    <section id="board" class="panel" aria-labelledby="boardTitle" hidden>
+      <h2 id="boardTitle"><svg aria-hidden="true"><use href="#campaign"/></svg> Campagnebord</h2>
+      <div class="columns">
+        <section class="column">
+          <h3>Te doen <span id="todoCount">0</span></h3>
+          <div class="cards" id="todo"></div>
+          <p>Even geen taken</p>
+        </section>
+        <section class="column">
+          <h3>Bezig <span id="doingCount">0</span></h3>
+          <div class="cards" id="doing"></div>
+          <p>Tik op een taak bij <b>Te doen</b> om te beginnen.</p>
+        </section>
+        <section class="column">
+          <h3>Klaar <span id="doneCount">0</span></h3>
+          <div class="cards" id="done"></div>
+          <p>Hier komen je afgeronde taken.</p>
+        </section>
+      </div>
+    </section>
+    <section id="result" class="panel" hidden>
+      <strong id="boardResult"></strong>
+      <span id="boardScore"></span>
+      <button id="again" class="yellow">Bord opnieuw <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      <button id="backIntro">Terug naar de intro</button>
     </section>
     <output id="missNote"></output>
     <span id="announce" class="sr" role="status"></span>
@@ -97,6 +142,7 @@
     <div id="history"></div>
     <button id="back" class="yellow" autofocus>Terug naar de inbox</button>
     <button id="restart">Opnieuw beginnen</button>
+    <button id="exitBoard" hidden>Terug naar de intro</button>
   </dialog>
   <aside>
     <svg viewBox="0 0 100 90" aria-hidden="true"><g transform="rotate(-25 50 45)" stroke-width="5"><rect x="30" y="12" width="44" height="66" rx="6"/><path d="M47 70h10M11 45a40 40 0 0 1 10-28m-11 0h11v11M93 45a40 40 0 0 1-10 28m11 0H83V62"/></g></svg>

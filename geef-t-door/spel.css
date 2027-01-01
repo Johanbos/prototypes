@@ -253,3 +253,123 @@ dialog .yellow {margin:0 3% 1.4vh; font-size:1.42rem; height:9vh}
 #gain:empty {display:none}
 #missNote:empty {display:none}
 .level::after {content:" ·"}
+
+/* Intro result and intermission */
+#actions {display:flex; gap:1vh}
+#actions:has(#archive[hidden]) {display:none}
+#archive {flex:1}
+#retryIntro {font-weight:800; padding:0 .9em; border-radius:1em; background:#ffdf91; border:var(--line) solid}
+#lesson {
+  position:absolute; inset:0; display:grid; grid-template-columns:50% 50%;
+  align-items:center; background:radial-gradient(#9a42341a 1.3px,transparent 1.5px) 0 0/1em 1em,
+    linear-gradient(130deg,#ffdfa4,#ff9c87);
+}
+#lesson img {
+  width:min(91%,86vh); height:auto; justify-self:center; transform:rotate(-3deg);
+  padding:1.35vh; background:#fff3dc; border:var(--line) solid; border-radius:2.2vh;
+  box-shadow:.65vh .72vh var(--ink);
+}
+#lesson .panel {
+  margin:2.6vh; margin-left:0; padding:1.55vh; position:relative;
+  display:flex; flex-direction:column; max-height:93vh;
+}
+#lessonTitle {height:auto; padding:.48em .65em; line-height:1.04; font-size:min(3.55vw,5.6vh); text-wrap:balance}
+.story {padding:0 6%; font-size:min(2.07vw,3.55vh); font-weight:600; line-height:1.26; overflow:auto}
+.story strong {color:var(--teal); font-weight:800}
+#toBoard {margin:0 6% 1.8vh}
+.teaching header,.teaching .office,.teaching .skills,.teaching .inbox,.teaching #missNote {display:none}
+
+/* Manager, colleagues and skills beside the campaign board */
+.kanban {--split:32%}
+.kanban .inbox {display:none}
+.kanban .office {height:55%; width:var(--split); border-bottom:var(--line) solid var(--ink)}
+.kanban .calm {left:34%; transform:translate(-34%,-53%)}
+.kanban .typing {left:45%; transform:translate(-45%,-53%)}
+.kanban .chaos {width:100%; height:100%; background:url(art/team.webp) center 25%/cover}
+.kanban .skills,#team,#result {left:1.35vh; width:calc(var(--split) - 3.2vh); border-radius:2.3vh}
+#team {
+  display:flex; justify-content:space-around; position:absolute; bottom:29vh;
+  font-size:min(1.48vw,2.1vh); padding:.55vh 0;
+}
+#team span {display:grid; justify-items:center; gap:.2em}
+#team .avatar {width:min(4.4vw,6.1vh)}
+.kanban .skills {font-size:min(1.45vw,2.2vh); bottom:2.3vh}
+.kanban #levels {grid-template-columns:1fr}
+.kanban .skill {
+  display:flex; padding:0 .45em; gap:.45em; align-items:center; height:4vh;
+}
+.kanban .skill+.skill::before {display:none}
+.kanban .skill svg {width:1.6em; height:1.6em; padding:.12em; border-width:1px}
+.kanban .skill strong {min-width:4.7em}
+.kanban .skillInfo {margin-left:auto; font-size:1em}
+.kanban .rank {width:auto; flex:1; gap:.15em}
+.kanban .level {font-size:.87em}
+@media (max-aspect-ratio: 5/4) { .kanban .level {display:none} }
+.kanban .seconds {min-width:2.2em; text-align:right}
+.kanban #gain {font-size:.92em; right:.3em}
+.kanban #skills-title {left:.4em; font-size:.96em}
+#result {
+  display:grid; position:absolute; bottom:2.6vh; padding:2vh 1vh; gap:1.5vh;
+  text-align:center; font-size:min(1.65vw,2.8vh);
+}
+#boardResult {font-size:1.7em; color:var(--teal); font-weight:800}
+.lost #boardResult {color:#b91635}
+#again {margin:0 3% 1vh; height:8vh; font-size:1.28em}
+#backIntro,#exitBoard {min-height:5vh}
+.kanban:has(#result:not([hidden])) .skills {display:none}
+.kanban:has(#result:not([hidden])) .office {height:63%}
+
+/* Kanban lanes */
+#board {
+  position:absolute; inset:calc(var(--bar) + 2.4vh) 1.9vh 2.8vh var(--split);
+  display:flex; flex-direction:column; gap:1.3vh;
+}
+#boardTitle {justify-content:center; height:9vh}
+#boardTitle svg {transform:rotate(-9deg)}
+.columns {
+  flex:1; min-height:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1vh;
+}
+.column {
+  --band:#ff836e; background:#ffdbcd; border-radius:1.7vh 1.7vh 2.4vh 2.4vh;
+  display:flex; flex-direction:column; overflow:hidden;
+}
+.column:nth-child(2) {--band:#ffc443; background:#ffe9b5}
+.column:nth-child(3) {--band:#70d7b6; background:#c9f1dc}
+.column h3 {
+  display:flex; justify-content:space-between; align-items:center; margin:0;
+  background:var(--band); padding:0 7%; font-size:min(2.1vw,3.8vh); height:6.7vh; flex:none; font-weight:800;
+}
+.column h3 span {background:#fff7e7; border-radius:1em; font-size:.75em; padding:.1em .45em}
+.column p {text-align:center; margin:2.1vh 5%; font-weight:600; color:#64443a; font-size:.98rem; line-height:1.3}
+.cards:not(:empty)+p,.kanban:has(#result:not([hidden])) .column p {display:none}
+.cards {overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; padding:1vh .85vh 1.5vh}
+.cards:empty {padding:0}
+.cards .mail {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:.48em; padding:.65em .55em;
+  font-size:min(1.68vw,2.65vh); background:#fff8e9; border:2px solid #663a42; border-radius:1.5vh;
+  box-shadow:0 .32vh #663a42; font-weight:800;
+}
+.cards .mail+.mail {margin-top:1.15vh}
+.cards .mail::before,.cards .avatar,.cards .sender b {display:none}
+.cards .text {gap:.46em}
+.cards .category {font-size:.84em}
+.cards .times {display:flex; align-items:center; justify-content:space-between; font-size:.82em; gap:.1em}
+.cards .deadline {font-size:1em; padding:.16em .28em}
+.cards .duration {font-size:inherit}
+.cards .urgent {background:#ffe5da; border-color:#c81735}
+.cards .active {border-color:#a4580a; background:#fffdf0}
+.cards .progress {height:.8vh}
+#todo .mail:hover {background:#fff1b7}
+#doing .mail {cursor:default}
+#doing .mail::after {
+  content:"Jij bent bezig"; display:block; font-size:.85em; font-weight:700; color:#80500d;
+  padding:.42em 0; border-top:1px solid #dcbb86;
+}
+#done .mail {border-color:#327b62; box-shadow:0 .32vh #327b62; padding-right:1.85em}
+#done .times {position:absolute; top:.5em; right:.32em; font-size:1.15em}
+#done .progress {display:none}
+@media (max-aspect-ratio: 5/4) {
+  .kanban {--split:30%}
+  .cards .mail {font-size:1.75vw}
+  .kanban .rank {gap:.09em}
+}
