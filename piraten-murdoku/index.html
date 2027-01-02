@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piraten Murdoku – De verdwenen schat</title>
+<link rel="stylesheet" href="style.css?v=9">
+<script defer src="puzzle.js?v=3"></script>
+<script defer src="motion.js?v=4"></script>
+<script defer src="medals.js?v=8"></script>
+<script defer src="game.js?v=9"></script>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<symbol id="flag" viewBox="0 0 100 100">
+<g stroke="#191629" stroke-width="5" stroke-linejoin="round"><path fill="#985222" d="M10 90L19 9L26 10L18 92Z"/><circle fill="#ffc632" cx="23" cy="10" r="7"/><path fill="#29223e" d="M26 16Q44 8 61 19T96 16L88 43L97 67Q80 82 56 70T20 68Z"/><path fill="#ffe44a" d="M60 22L65 37L80 39L68 48L70 63L57 54L43 61L47 46L37 35L52 35Z" stroke-width="2"/></g></symbol>
+<symbol id="hat" viewBox="0 0 100 100">
+<g stroke="#191629" stroke-width="5" stroke-linejoin="round"><path fill="#372842" d="M15 66Q15 13 50 13T85 66Z"/><path fill="#cf3430" d="M17 56Q50 34 83 56L85 72H15Z"/><path fill="#ffc834" d="M3 43Q50 81 97 43L85 84Q50 70 15 84Z"/><path fill="#30223d" stroke-width="2" d="M12 56Q50 83 88 56L81 77Q50 66 19 77Z"/></g></symbol>
+<symbol id="bones" viewBox="0 0 120 120">
+<g stroke="#122036" stroke-width="4" fill="ivory" stroke-linejoin="round">
+<path id="bone" d="M17 26C3 23 5 38 14 38C9 50 22 53 24 43L96 95C94 108 108 110 107 99C120 99 115 83 105 85L27 32Q28 15 17 26Z"/>
+<use href="#bone" transform="translate(120) scale(-1 1)"/>
+<path d="M37 67Q28 100 60 100T83 67Z"/>
+<path d="M36 87Q60 97 84 87M49 85V99M60 85V100M71 85V98" stroke-width="2.5"/>
+<path d="M60 18C18 18 7 72 39 78Q60 90 81 78C113 72 102 18 60 18Z"/>
+<g fill="#132139" stroke="none"><ellipse cx="43" cy="60" rx="10" ry="12"/><ellipse cx="77" cy="60" rx="10" ry="12"/><path d="M56 77Q60 61 64 77Z"/></g>
+<path fill="#ed3328" d="M89 36Q101 14 117 21L103 38L116 50L92 48Z"/>
+<path fill="#e52b26" d="M22 48C21 -2 96 -9 98 48Q60 35 22 48Z"/>
+<path fill="#ff5241" d="M20 52L22 40Q60 26 98 40L100 52Q60 40 20 52Z"/>
+<path fill="#ffdd4f" stroke-width="2" d="M60 13L64 22L74 23L66 30L68 40L60 35L52 40L54 30L46 23L56 22Z"/>
+</g></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M4 13l5 5L20 6"/></symbol>
+<symbol id="shuffle" viewBox="0 0 24 24"><path d="M2 5h2c6 0 9 14 15 14h3m-3 -3 3 3 -3 3M2 19h2q3 0 5 -4m6 -7q2 -3 4 -3h3m-3 -3 3 3 -3 3"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 5 2q-2 1-2 3m0 3h.01"/></symbol>
+<symbol id="glass" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="M16 16l5.5 5.5"/></symbol>
+<symbol id="shareIcon" viewBox="0 0 24 24"><path d="M8 8l4 -4 4 4m-4 -4v11M5 11H3v10h18V11h-2"/></symbol>
+<symbol id="medal" viewBox="0 0 36 42">
+ <g stroke="#252127" stroke-width="2.1" stroke-linejoin="round">
+ <path fill="var(--ribbon,#ff796b)" d="M4 2H14L18 10L22 2H32L22 19H14Z"/>
+ <circle cx="18" cy="25" r="14" fill="var(--metal,#ffce38)"/>
+ <path fill="#fff9df" stroke-width="1.6" d="M18 15L21 21L28 22L23 27L24 34L18 30L12 34L13 27L8 22L15 21Z"/>
+ </g>
+</symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8.5"/><path d="M12 5V2m-3 0h6M12 10v4l3 2M19 7l2 -2"/></symbol>
+</defs>
+</svg>
+<main>
+<header>
+<svg class="mascot" aria-hidden="true"><use href="#bones"/></svg>
+<div><h1>Piraten <span>Murdoku</span></h1>
+<p>De verdwenen schat</p></div>
+</header>
+<div class="layout">
+<section class="field" aria-label="Speelveld">
+<div class="scorebar">
+  <div class="timing">
+    <svg aria-hidden="true"><use href="#clock"/></svg>
+    <span role="timer" aria-label="Speeltijd" id="elapsed">0:00</span>
+    <span id="goal"></span>
+  </div>
+  <button id="achievements" aria-haspopup="dialog"><svg class="medal" aria-hidden="true"><use href="#medal"/></svg>Medailles</button>
+</div>
+<div id="board" inert></div>
+<div class="tools">
+<button id="rules"><svg><use href="#help"/></svg>Spelregels</button>
+<button id="resetGame" hidden><svg><use href="#reset"/></svg>Opnieuw</button>
+<button id="newGame"><svg><use href="#shuffle"/></svg>Nieuwe puzzel</button>
+</div>
+</section>
+<section id="ready" aria-labelledby="readyTitle">
+  <div class="poster" aria-hidden="true">
+    <span class="portrait"></span><span class="portrait"></span><span class="portrait"></span>
+  </div>
+  <div class="intro"><h2 id="readyTitle">Wie stal de schat?</h2>
+  <p>Volg de aanwijzingen en plaats alle piraten. De dief staat in hetzelfde kleurgebied als de schatkist!</p></div>
+  <div class="settings">
+    <label for="size">Bordgrootte</label>
+    <select id="size" aria-label="Bordgrootte"></select>
+  </div>
+  <button id="begin" class="primary"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z" fill="currentColor"/></svg>Start puzzel</button>
+</section>
+<section class="suspects" id="suspects" hidden>
+<div class="heading"><h2><svg><use href="#glass"/></svg>De verdachten</h2><span id="counter"></span></div>
+<div id="activeClue" aria-live="polite"></div>
+<div id="cards"></div>
+<button class="primary" id="verify"><svg><use href="#check"/></svg>Controleer</button>
+<div id="sharing" hidden>
+<button class="primary" id="share"><svg><use href="#shareIcon"/></svg>Deel je resultaat</button>
+<button class="copyResult" id="copyResult">Kopieer tekst en link</button>
+</div>
+</section>
+</div>
+<p class="hint" id="hint" role="status">Plaats één piraat per rij, kolom en kleurgebied.</p>
+
+</main>
+<dialog id="popup" aria-labelledby="title">
+<button aria-label="Sluiten" id="close">×</button>
+<div id="content"></div>
+</dialog>
+</body></html>
