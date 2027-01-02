@@ -60,14 +60,14 @@
     "image": "https://storefront-prod.nl.picnicinternational.com/static/images/recipes/e8bde68a8b49306ed04fa1a34d12d7672f6187fa080c0a1221b9b321f3846210/filled-600x600.webp"
   },
   {
-    "id": "65faf6219a0a036a3bf68b77",
-    "name": "Zelfgemaakte guacamole",
-    "image": "https://storefront-prod.nl.picnicinternational.com/static/images/recipes/44d9d157920f02afb063e3832cb7afe46e634c54c76a33a20e0d785dd9572954/filled-600x600.webp"
-  },
-  {
     "id": "640afaa76b67936a9b7f3c6f",
     "name": "Quiche lorraine met prei en spek",
     "image": "https://storefront-prod.nl.picnicinternational.com/static/images/recipes/84d80716dad5c5902f95468f292cb332d58224137c5880ba1d55b06aef3a987f/filled-600x600.webp"
+  },
+  {
+    "id": "65faf6219a0a036a3bf68b77",
+    "name": "Zelfgemaakte guacamole",
+    "image": "https://storefront-prod.nl.picnicinternational.com/static/images/recipes/44d9d157920f02afb063e3832cb7afe46e634c54c76a33a20e0d785dd9572954/filled-600x600.webp"
   },
   {
     "id": "67b5c641241ae57be569f22f",
@@ -78,11 +78,6 @@
     "id": "6630c03aa4637d67a6623878",
     "name": "Frisse komkommersalade",
     "image": "https://storefront-prod.nl.picnicinternational.com/static/images/recipes/94cd69ec20674605c8378338f14dff9b13becaca36996c20e93b67c68b9de47e/filled-600x600.webp"
-  },
-  {
-    "id": "6b05a7144163707ba1ee2fda",
-    "name": "Franse boerderijkip met pepersaus en geroosterde citroen",
-    "image": "https://storefront-prod.nl.picnicinternational.com/static/images/recipes/d73fe069760e411417330bc99e464d86df3e8e2ce78e4bd26972e2ca5830753f/filled-600x600.webp"
   },
   {
     "id": "6a394c0ffed79645ff003d9a",
@@ -103,5 +98,10 @@
     "id": "6384b184d664263cd4702301",
     "name": "Geglaceerde bospeen met pistache en tijm",
     "image": "https://storefront-prod.nl.picnicinternational.com/static/images/recipes/3aafcc29c29ee88c7692aef14b4c7671d3a1cad1c9256c811af6d65d160524e5/filled-600x600.webp"
+  },
+  {
+    "id": "666313fa56c0d0549db70391",
+    "name": "Gambas met knoflook",
+    "image": "https://storefront-prod.nl.picnicinternational.com/static/images/recipes/6c1552455ac4365051972b2be14252d5f59176b428fef1c069a0fdddbea0ebbe/filled-600x600.webp"
   }
 ]
